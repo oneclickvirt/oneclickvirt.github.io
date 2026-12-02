@@ -309,13 +309,13 @@ PPS：暂时不要下载带 GUI 标签的 exe 文件，相关适配还不完整�
 特权模式+host网络
 
 ```shell
-docker run --rm --privileged --network host spiritlhl/goecs:latest -menu=false -l zh
+docker run --rm --privileged --network host spiritlhl/goecs:latest -menu=false
 ```
 
 非特权模式+非host网络
 
 ```shell
-docker run --rm spiritlhl/goecs:latest -menu=false -l zh
+docker run --rm spiritlhl/goecs:latest -menu=false
 ```
 
 使用Docker执行测试，硬件测试会有一些偏差和虚拟化架构判断失效，还是推荐直接测试而不使用Docker测试。
@@ -327,13 +327,13 @@ docker run --rm spiritlhl/goecs:latest -menu=false -l zh
 特权模式+host网络
 
 ```shell
-docker run --rm --privileged --network host crpi-8tmognxgyb86bm61.cn-guangzhou.personal.cr.aliyuncs.com/oneclickvirt/ecs:latest -menu=false -l zh
+docker run --rm --privileged --network host crpi-8tmognxgyb86bm61.cn-guangzhou.personal.cr.aliyuncs.com/oneclickvirt/ecs:latest -menu=false
 ```
 
 非特权模式+非host网络
 
 ```shell
-docker run --rm crpi-8tmognxgyb86bm61.cn-guangzhou.personal.cr.aliyuncs.com/oneclickvirt/ecs:latest -menu=false -l zh
+docker run --rm crpi-8tmognxgyb86bm61.cn-guangzhou.personal.cr.aliyuncs.com/oneclickvirt/ecs:latest -menu=false
 ```
 
 国内 CNB 镜像加速：https://cnb.cool/oneclickvirt/ecs/-/packages/docker/ecs
@@ -343,13 +343,13 @@ docker run --rm crpi-8tmognxgyb86bm61.cn-guangzhou.personal.cr.aliyuncs.com/onec
 特权模式+host网络
 
 ```shell
-docker run --rm --privileged --network host docker.cnb.cool/oneclickvirt/ecs:latest -menu=false -l zh
+docker run --rm --privileged --network host docker.cnb.cool/oneclickvirt/ecs:latest -menu=false
 ```
 
 非特权模式+非host网络
 
 ```shell
-docker run --rm docker.cnb.cool/oneclickvirt/ecs:latest -menu=false -l zh
+docker run --rm docker.cnb.cool/oneclickvirt/ecs:latest -menu=false
 ```
 
 </details>
@@ -409,7 +409,7 @@ go build -o goecs
 
 4. 运行测试
 ```bash
-./goecs -menu=false -l zh
+./goecs -menu=false
 ```
 
 支持的编译参数：

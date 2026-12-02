@@ -50,7 +50,7 @@ The fallback is process-local and never edits `/etc/resolv.conf` or `/etc/hosts`
 Before the installer script is downloaded, program-local fallback is not available. On an online host without local DNS, use a DoH-capable curl build (for example curl 7.62+) to bootstrap the script:
 
 ```bash
-export noninteractive=true && curl --doh-url https://cloudflare-dns.com/dns-query --resolve cloudflare-dns.com:443:1.1.1.1,1.0.0.1 -L https://raw.githubusercontent.com/oneclickvirt/ecs/master/goecs.sh -o goecs.sh && chmod +x goecs.sh && ./goecs.sh install && goecs -l en
+export noninteractive=true && curl --doh-url https://cloudflare-dns.com/dns-query --resolve cloudflare-dns.com:443:1.1.1.1,1.0.0.1 -L https://raw.githubusercontent.com/oneclickvirt/ecs/master/goecs.sh -o goecs.sh && chmod +x goecs.sh && ./goecs.sh install && goecs
 ```
 
 Once downloaded, `goecs.sh` and standalone `ipcheck.sh` still make each network request normally first. They use the embedded, fixed-address DoH bootstrap only when curl explicitly reports `Could not resolve host`; then they probe the catalog with real DNS messages and cache the lowest-latency usable upstream for that run. Timeouts, TLS/HTTP/CDN/proxy errors, packet loss, and similar transient failures are not treated as missing DNS and keep their original failure behavior.
@@ -84,13 +84,13 @@ The one-line installer below defaults to:
 - non-interactive mode
 
 ```bash
-export noninteractive=true && curl -L https://raw.githubusercontent.com/oneclickvirt/ecs/master/goecs.sh -o goecs.sh && chmod +x goecs.sh && ./goecs.sh install && goecs -l en
+export noninteractive=true && curl -L https://raw.githubusercontent.com/oneclickvirt/ecs/master/goecs.sh -o goecs.sh && chmod +x goecs.sh && ./goecs.sh install && goecs
 ```
 
 Short link:
 
 ```bash
-export noninteractive=true && curl -L https://bash.spiritlhl.net/goecs -o goecs.sh && chmod +x goecs.sh && ./goecs.sh install && goecs -l en
+export noninteractive=true && curl -L https://bash.spiritlhl.net/goecs -o goecs.sh && chmod +x goecs.sh && ./goecs.sh install && goecs
 ```
 
 ## Step-By-Step Usage
@@ -140,7 +140,7 @@ export noninteractive=true && ./goecs.sh env
 7. Launch the menu directly:
 
 ```bash
-goecs -l en
+goecs
 ```
 
 ## Common Runtime Flags
@@ -178,13 +178,13 @@ Make sure Docker is already installed before running the examples below.
 Privileged mode with host networking:
 
 ```shell
-docker run --rm --privileged --network host spiritlhl/goecs:latest -menu=false -l=en
+docker run --rm --privileged --network host spiritlhl/goecs:latest -menu=false
 ```
 
 Unprivileged mode without host networking:
 
 ```shell
-docker run --rm spiritlhl/goecs:latest -menu=false -l=en
+docker run --rm spiritlhl/goecs:latest -menu=false
 ```
 
 Docker-based runs are convenient, but hardware-related results and virtualization detection can be less accurate. Direct execution on the host remains the recommended approach.
@@ -196,13 +196,13 @@ Make sure Docker is already installed before running the examples below.
 Privileged mode with host networking:
 
 ```shell
-docker run --rm --privileged --network host docker.cnb.cool/oneclickvirt/ecs:latest -menu=false -l=en
+docker run --rm --privileged --network host docker.cnb.cool/oneclickvirt/ecs:latest -menu=false
 ```
 
 Unprivileged mode without host networking:
 
 ```shell
-docker run --rm docker.cnb.cool/oneclickvirt/ecs:latest -menu=false -l=en
+docker run --rm docker.cnb.cool/oneclickvirt/ecs:latest -menu=false
 ```
 
 ## DeepSeek Harness Plugin
@@ -250,7 +250,7 @@ go build -o goecs
 4. Run a non-interactive English test:
 
 ```bash
-./goecs -menu=false -l=en
+./goecs -menu=false
 ```
 
 Supported compile targets:
