@@ -93,6 +93,20 @@ Short link:
 export noninteractive=true && curl -L https://bash.spiritlhl.net/goecs -o goecs.sh && chmod +x goecs.sh && ./goecs.sh install && goecs
 ```
 
+### Homebrew
+
+Install on macOS or Linux (ARM64 or x86-64).
+
+```bash
+brew tap oneclickvirt/tap
+brew trust --formula oneclickvirt/tap/goecs
+brew install oneclickvirt/tap/goecs
+goecs
+```
+
+On older Homebrew versions without `brew trust`, run `brew install oneclickvirt/tap/goecs` directly.
+Upgrade with `brew update && brew upgrade oneclickvirt/tap/goecs`.
+
 ## Step-By-Step Usage
 
 1. Download the installer script:

@@ -92,6 +92,20 @@ export noninteractive=true && curl --doh-url https://cloudflare-dns.com/dns-quer
 
 ### **Linux/FreeBSD/macOS**
 
+#### **Homebrew**
+
+适用于 macOS 和 Linux（ARM64 或 x86-64）。
+
+```bash
+brew tap oneclickvirt/tap
+brew trust --formula oneclickvirt/tap/goecs
+brew install oneclickvirt/tap/goecs
+goecs
+```
+
+旧版 Homebrew 若没有 `brew trust` 命令，可直接执行 `brew install oneclickvirt/tap/goecs`。
+升级时执行 `brew update && brew upgrade oneclickvirt/tap/goecs`。
+
 #### **一键命令**
 
 **一键命令**将默认**不安装依赖**，默认**不更新包管理器**，默认**无交互模式**
