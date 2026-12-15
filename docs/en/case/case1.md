@@ -228,7 +228,7 @@ dsh plugin --profile web add dsh-plugin-goecs
 <details>
 <summary>Expand to view installation and usage</summary>
 
-The plugin supports DSH hosts on Linux, macOS and Windows. It requires DSH `>=0.2.2-rc.1 <0.3.0-0` and Node.js 22.6 or newer. The npm CLI also needs the Node.js version required by its DSH release. DSH `0.2.2-rc.5`, for example, requires Node.js 24.9 or newer.
+The plugin supports DSH hosts on Linux, macOS and Windows. It requires DSH `>=0.2.2-rc.1` and Node.js 22.6 or newer. The npm CLI also needs the Node.js version required by its DSH release.
 
 - **Web**: Start with `dsh --profile web` after installation, or restart an existing Web profile. To update, run `dsh plugin --profile web add dsh-plugin-goecs@latest`. Check the installed version with `dsh plugin --profile web list dsh-plugin-goecs --depth 0`. If your registry still resolves an older version, replace `@latest` with the version shown on npm.
 - **Desktop**: Open **Plugins → Add Plugin → Install third-party plugin**, enter `dsh-plugin-goecs`, then install and enable it. For a local install, run `npm pack dsh-plugin-goecs --ignore-scripts` and select the resulting `.tgz`. For a local Web install, pass the file path to `dsh plugin --profile web add`. Use Desktop's plugin list to update and follow any restart prompt.

@@ -648,7 +648,7 @@ These commands retain volumes. For a complete all-in-one removal, also remove `o
 
 ## DeepSeek Harness Plugin
 
-The plugin connects to an initialized OneClickVirt deployment. It supports macOS, Windows and Linux, and requires DSH `>=0.2.2-rc.1 <0.3.0-0` and Node.js 22.6 or newer. The npm CLI also needs the Node.js version required by the DSH host. DSH `0.2.2-rc.5`, for example, requires Node.js 24.9 or newer.
+The plugin connects to an initialized OneClickVirt deployment. It supports macOS, Windows and Linux, and requires DSH `>=0.2.2-rc.1` and Node.js 22.6 or newer. The npm CLI also needs the Node.js version required by the DSH host.
 
 ### Install or update
 

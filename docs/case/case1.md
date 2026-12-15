@@ -379,7 +379,7 @@ dsh plugin --profile web add dsh-plugin-goecs
 <details>
 <summary>展开查看插件安装和使用说明</summary>
 
-支持 Linux、macOS 和 Windows 的 DSH 宿主，插件要求 DSH `>=0.2.2-rc.1 <0.3.0-0` 和 Node.js 22.6 以上版本。npm 版 DSH CLI 另有宿主要求，例如 `0.2.2-rc.5` 需 Node.js 24.9 以上版本。
+支持 Linux、macOS 和 Windows 的 DSH 宿主，插件要求 DSH `>=0.2.2-rc.1` 和 Node.js 22.6 以上版本。使用 npm 版 DSH CLI 时，还需满足对应宿主的 Node.js 要求。
 
 - **Web**：安装后用 `dsh --profile web` 启动，已运行时重启该配置。更新命令为 `dsh plugin --profile web add dsh-plugin-goecs@latest`。用 `dsh plugin --profile web list dsh-plugin-goecs --depth 0` 核对安装版本。安装源暂时返回旧版时，可把 `@latest` 换成 npm 页面上的具体版本号。
 - **Desktop**：打开 **插件 → 添加插件 → 安装第三方插件**，输入 `dsh-plugin-goecs`，安装并启用。本地安装可先执行 `npm pack dsh-plugin-goecs --ignore-scripts`，再选择生成的 `.tgz`。Web 也支持在 `dsh plugin --profile web add` 后填写该本地文件的路径。更新使用 Desktop 插件列表，并按提示重启。

@@ -654,7 +654,7 @@ docker image rm oneclickvirt:no-db 2>/dev/null || true
 
 ## DeepSeek Harness Plugin
 
-插件直接连接已部署并完成初始化的 OneClickVirt。支持 macOS、Windows、Linux，插件要求 DSH `>=0.2.2-rc.1 <0.3.0-0` 和 Node.js 22.6 以上版本。使用 npm 版 DSH CLI 时，还需满足对应宿主的 Node.js 要求，例如 DSH `0.2.2-rc.5` 要求 Node.js 24.9 以上版本。
+插件直接连接已部署并完成初始化的 OneClickVirt。支持 macOS、Windows、Linux，插件要求 DSH `>=0.2.2-rc.1` 和 Node.js 22.6 以上版本。使用 npm 版 DSH CLI 时，还需满足对应宿主的 Node.js 要求。
 
 ### 安装或更新
 
