@@ -191,8 +191,12 @@ const guideSections: SidebarSection[] = [
         path: '/guide/docker/docker_macos',
       },
       {
-        text: { zh: 'Android虚拟机(KVM/QEMU)', en: 'Android Virtual Machine(KVM/QEMU)' },
+        text: { zh: '浏览器访问 Android', en: 'Android in a browser' },
         path: '/guide/docker/docker_android',
+      },
+      {
+        text: { zh: '浏览器访问 iOS（iDroid）', en: 'iOS in a browser (iDroid)' },
+        path: '/guide/docker/docker_ios',
       },
       {
         text: { zh: '自定义', en: 'Custom' },

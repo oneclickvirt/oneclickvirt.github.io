@@ -1,63 +1,103 @@
 ---
 outline: deep
+description: Choose ReDroid with ws-scrcpy or Docker-Android with noVNC based on your server's architecture, Binder support, and KVM access.
 ---
 
-# Running Android Virtual Machine in Docker
+# Use Android in a browser {#running-android-virtual-machine-in-docker}
 
-## One-Click Deployment
+Android runs on a server with [Docker](./docker_install) installed. Your browser displays the screen and sends mouse, keyboard, and touch input. Choose one setup based on the host.
 
-- Customizable Android version
-- Automatically creates a validated web website
-- Automatically installs Nginx and configures reverse proxy. Option to bind a domain is available. Default is port 80 if no domain binding is chosen.
-- No need to worry about host machine supporting nested virtualization
-- Supports x86_64 and ARM architectures
+| Host | Deployment | Browser access |
+| --- | --- | --- |
+| x86_64 or ARM64 Linux with Android Binder support, no KVM required | [ReDroid container + ws-scrcpy](#one-click-deployment) | Nginx sign-in page on port `80` by default |
+| x86_64 Ubuntu with access to `/dev/kvm` | [Docker-Android emulator + noVNC](#docker-android) | Local port `6080` |
 
-**Host machine should have a minimum configuration of 1 core, 2GB RAM, and 15GB storage, else starting the setup might lead to host machine freezing.**
+For iOS, see the [iDroid deployment guide](./docker_ios).
 
-Ubuntu is recommended for hosting, Debian may cause white screen on Android.
+## Deploy ReDroid with the one-click script {#one-click-deployment}
 
-Newer Android versions occupy more resources. The above configuration requirements are for the minimum version of Android. (Personally tested with the tag "12.0.0-latest", higher versions resulted in a blank screen. Test which version works for you.)
+[ReDroid](https://github.com/remote-android/redroid-doc) uses the host kernel. [ws-scrcpy](https://github.com/NetrisTV/ws-scrcpy) connects to Android over ADB and provides the web console. A VPS without nested virtualization can run this setup if the provider allows the required kernel modules and privileged containers.
 
-If, after 5 minutes after opening, the login verification of the browser page still keeps failing, then please check the logs of the Android container, it is probable that the Android container has crashed, and it is recommended to replace the container with a lower version of the Android system for installation.
+Use a dedicated Ubuntu host with IPv4. Allow at least one CPU core, 2 GB RAM, and 15 GB of disk space for older Android releases. Newer releases need more resources. The script tries to load `binder_linux` and `ashmem_linux`. Check [ReDroid's kernel requirements](https://github.com/remote-android/redroid-doc/tree/master/deploy) if either is unavailable.
 
-**Setup:**
+::: warning Restrict access before installation
+The [setup script](https://github.com/oneclickvirt/docker/blob/main/scripts/oneandroid.sh) runs a privileged container and publishes ADB port `5555` on all interfaces. Block external access to TCP ports `5555` and `8000` (ws-scrcpy) in your cloud firewall or security group first. Nginx authentication covers only the proxy endpoint, which uses plain HTTP by default. Connect over a trusted private network or VPN. Configure HTTPS and access controls before allowing public access.
+:::
 
-Command:
+### Install and sign in
 
-```shell
-curl -L https://raw.githubusercontent.com/oneclickvirt/docker/main/scripts/create_android.sh -o create_android.sh && chmod +x create_android.sh && bash create_android.sh
-```
-
-After executing the command, follow the prompts to input the required information. Make sure to choose the version by entering the corresponding number index. Once the installation is complete, open ```YourMachineIPv4+80Port``` to log in.
-
-If you need to check the generated Android information and web login details, execute ```cat /root/android_info``` to retrieve the information.
-
-Default username: ```onea```
-Leave the password blank to generate a random password. The login details are shown after setup and saved in `/root/android_info`. For unattended setup, set `ANDROID_WEB_PASSWORD` to your own password.
-
-For remote desktop, click on ```H264 Converter``` to initiate the redirection.
-
-**Please note that currently only one Android container can be generated. Do not generate duplicates. If you need to replace the version, please execute the subsequent commands after deletion.**
-
-The Android container uses `--restart unless-stopped`. On systemd hosts, `ws-scrcpy.service` is enabled to restore web access. After reboot, check `docker ps -a`, `systemctl status ws-scrcpy.service` and nginx. On hosts without systemd, the web service runs with nohup and needs a separate startup arrangement.
-
-**Deletion:**
-
-- Delete the container
-- Delete the corresponding container image
-- Delete the configuration file
+Run the following as root. The script creates one container per host with the fixed name `android`. It installs and configures Nginx on port `80`. On a host with existing websites, check for conflicts on that port and at `/etc/nginx/sites-available/reverse-proxy` first.
 
 ```shell
-docker rm -f android
-docker rmi $(docker images | grep "redroid" | awk '{print $3}')
-rm -rf /etc/nginx/sites-enabled/reverse-proxy
-rm -rf /etc/nginx/sites-available/reverse-proxy
-rm -rf /etc/nginx/passwd_scrcpy_web
-rm -rf /root/android_info
+curl -fsSL https://raw.githubusercontent.com/oneclickvirt/docker/main/scripts/create_android.sh -o create_android.sh && bash create_android.sh
 ```
 
-## Install the APK file
+1. Enter the **number** next to the desired Android image. Leave it blank for `8.1.0-latest`. The default web username is `onea`. Leave the password blank to generate a random one. For unattended setup, use `noninteractive=true` and set `ANDROID_WEB_PASSWORD` to supply a password.
+2. If prompted to reboot, restart the host, run `bash create_android.sh` again, and re-enter your choices. Wait for the script to print the login address and credentials.
+3. To use a domain, point its A record to the server's IPv4 address before answering `yes` at the domain prompt. Leave the prompt blank to use the IP address. Open `http://SERVER_IPV4/` or `http://YOUR_DOMAIN/`, sign in, and select **H264 Converter** in the device list.
+4. To retrieve the credentials, run `cat /root/android_info` on the server. Keep this file private as it contains the password in plain text.
 
-Click ```list files``` to open the file directory, switch to the ```/storage/emulated/0/Download``` directory, drag and drop the ```apk``` into it to install it, and wait for the progress to finish running, and the apk will be uploaded to the Android container.
+### Install an APK file {#install-the-apk-file}
 
-At this point, go back to the Android interface, open the file manager, it will show the file you just uploaded, click on it to install.
+Click **list files** in the device list, open `/storage/emulated/0/Download`, drag in the APK, and wait for the upload to finish. Return to Android, open the Downloads folder in the file manager, and tap the APK to confirm installation.
+
+### Restart, troubleshoot, or remove ReDroid
+
+The `android` container uses the `unless-stopped` restart policy. On systemd hosts, the installer enables `ws-scrcpy.service`. Other hosts use nohup and need a separate startup configuration for the web service.
+
+```shell
+docker ps -a --filter name=android
+docker logs --tail 50 android
+adb devices
+nginx -t
+```
+
+- For `401`, verify the username and password. For `502` immediately after setup, wait a minute or two and refresh. If the error persists, run `systemctl status ws-scrcpy.service nginx` on systemd hosts or check `/root/ws-scrcpy.log` on other hosts.
+- If the screen stays blank after sign-in, check that `adb devices` lists a device in the `device` state and look for kernel module errors in the container logs. A custom reverse proxy must support WebSocket forwarding.
+
+To switch versions, run `docker stop android`, back up `/root/android/data`, then run `docker rm android`. The script reuses this directory on the next installation. Check data compatibility before switching Android versions.
+
+To retire the web console, stop ws-scrcpy as well. On systemd hosts, run `systemctl disable --now ws-scrcpy.service`. Remove `/etc/nginx/sites-enabled/reverse-proxy`, `/etc/nginx/sites-available/reverse-proxy`, `/etc/nginx/passwd_scrcpy_web`, and `/root/android_info` only after confirming they belong exclusively to this instance. Run `nginx -t` and reload Nginx if the check passes.
+
+## Run the Docker-Android emulator {#docker-android}
+
+[Docker-Android](https://github.com/budtmo/docker-android#quick-start) runs Android Emulator in a container and provides a noVNC desktop. This example uses Android 14. Check KVM on the x86_64 Ubuntu server first.
+
+```shell
+uname -m
+ls -l /dev/kvm
+```
+
+The architecture should be `x86_64`, and Docker needs access to `/dev/kvm`. If the host is a VM, check that your provider enables nested virtualization. If KVM is unavailable, check the ReDroid requirements above.
+
+### Start and connect
+
+```shell
+docker run -d --name android-web \
+  --device /dev/kvm \
+  -e EMULATOR_DEVICE="Samsung Galaxy S10" \
+  -e WEB_VNC=true \
+  -p 127.0.0.1:6080:6080 \
+  -v android-web-data:/home/androidusr \
+  budtmo/docker-android:emulator_14.0
+```
+
+For a local deployment, open `http://127.0.0.1:6080/`. For a remote deployment, keep the server port bound to loopback. Open a terminal on your own computer, replace `user@server` with your SSH username and server address, and keep this tunnel open.
+
+```shell
+ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:6080:127.0.0.1:6080 user@server
+```
+
+Open `http://127.0.0.1:6080/` in your local browser and connect through noVNC. Once the Android home screen appears, click or drag to interact. Keep both noVNC and ADB off the public internet.
+
+### Check boot status and keep your data
+
+```shell
+docker exec android-web cat device_status
+docker exec android-web adb shell getprop sys.boot_completed
+docker logs --tail 50 android-web
+```
+
+A `sys.boot_completed` value of `1` confirms Android has finished booting. If noVNC connects but the desktop stays blank, check KVM permissions and the container logs. Keep the default graphics settings shown above, as the upstream `EMULATOR_GPU=host` mode can run headless.
+
+Stop the instance with `docker stop android-web` and start it again with `docker start android-web`. When recreating the container, keep the `android-web-data:/home/androidusr` mount to reuse your emulator data.
