@@ -9,9 +9,17 @@ The controller prepares the SATA disk, NIC, graphics and firmware. Android-x86 d
 :::
 
 ::: details How do I install Android-x86 instead of starting a live session?
-To install to the virtual disk, select **Installation – Install Android-x86 to harddisk** before the countdown ends. The first item in this example starts a temporary live session. The extra VESA option appears on selected nested KVM hosts when the controller can verify the original 8.1-r6 or 9.0-r2 x86_64 ISO and build a menu with `xorriso`. If the original menu appears, choose **Installation** there.
+Check which virtual disk you want to use. On nested KVM hosts, the controller verifies the SHA-256 of the standard 8.1-r6 or 9.0-r2 x86_64 ISO and uses `xorriso` to build a separate copy. Version 9.0-r2 also requires Python 3 on the host. If preparation fails, the original ISO stays available.
 
-![Android-x86 9.0-r2 boot menu with the added VESA option above Installation](../../../guide/pve/images/ocv-android-vesa.webp)
+- **Live CD – Compatibility graphics (VESA)** starts a temporary session by default.
+- **Install (VESA) – Erase disk after confirmation** partitions a blank disk and preserves the graphics settings. Check the drive name. Select **Yes** only if you can erase the entire disk. **No** is selected by default.
+- **Installation – Install Android-x86 to harddisk** lets you partition the disk manually. This option also appears in the original menu.
+
+![Android-x86 9.0-r2 compatibility boot and install options](../../../guide/pve/images/ocv-android-vesa.webp)
+
+![Review the destination disk before confirming](../../../guide/pve/images/ocv-android-confirm.webp)
+
+Adding `vga=0x343` by hand to the original 9.0-r2 installer can cause GRUB to report `Error 15: File not found`. The compatibility installer keeps the kernel path and video mode separate. On an existing disk, try editing the GRUB entry for one boot. Replace `kernel0x343` with `kernel vga=0x343`. If that works, back up and correct `/grub/menu.lst` on the system disk.
 :::
 
 ## Android System Image Download

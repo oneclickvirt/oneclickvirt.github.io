@@ -9,9 +9,17 @@ outline: deep
 :::
 
 ::: details 怎样把 Android-x86 安装到虚拟磁盘？
-在倒计时结束前选择 **Installation – Install Android-x86 to harddisk**。图中第一项只进入临时体验模式。在部分嵌套 KVM 宿主机上，主控校验 8.1-r6 或 9.0-r2 的原版 x86_64 ISO 后，会用 `xorriso` 生成图中的 VESA 兼容菜单。如果看到原版菜单，仍然选择 **Installation**。
+先核对虚拟磁盘，再选择安装方式。部分嵌套 KVM 节点能看到下图中的兼容菜单。主控会检查 8.1-r6 或 9.0-r2 标准版 x86_64 ISO 的 SHA-256，用 `xorriso` 生成副本。9.0-r2 还需要节点提供 Python 3。无法生成时继续使用原版 ISO。
 
-![Android-x86 9.0-r2 菜单，VESA 临时体验项位于安装项上方](./images/ocv-android-vesa.webp)
+- **Live CD – Compatibility graphics (VESA)** 默认进入临时体验。
+- **Install (VESA) – Erase disk after confirmation** 用于空白测试盘。它保留兼容显卡参数，可省去手动分区。核对盘符，确认可以删除整盘数据后再选 **Yes**。默认选中 **No**。
+- **Installation – Install Android-x86 to harddisk** 用于手动分区。原版菜单也能选择这一项。
+
+![Android-x86 9.0-r2 的兼容启动和安装选项](./images/ocv-android-vesa.webp)
+
+![安装前确认目标盘，默认不清空](./images/ocv-android-confirm.webp)
+
+9.0-r2 原版安装器可能把手工追加的 `vga=0x343` 拼到内核文件名后面，引起 GRUB 报错 `Error 15: File not found`。兼容菜单会为新安装生成正确的内核路径。已有系统可先在 GRUB 临时编辑，将 `kernel0x343` 改为 `kernel vga=0x343`，确认有效后再备份并修正系统盘上的 `/grub/menu.lst`。
 :::
 
 ## 安卓系统镜像下载

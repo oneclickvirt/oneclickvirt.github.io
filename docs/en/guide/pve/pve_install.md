@@ -8,6 +8,8 @@ If you are not sure how to answer an installation prompt, pressing Enter for the
 
 :::tip
 For low-configuration hosts, it is recommended to check the contents of the ```Custom``` partition after all the content has been installed to perform memory tuning and reduce the memory footprint.
+
+Use Debian 10 and 11 only for legacy deployments. Before the first update, the installer moves retired official Debian entries in `.list` files to the signed Debian archive and saves the original as `.ocv-original`. Review third-party mirrors and `.sources` files separately. Archived packages no longer receive regular updates. PVE 6.4 uses legacy EFI disks and lacks virtual TPM 2.0 and OpenCore disk import support. The controller filters out Windows 11 and macOS installers on those nodes.
 :::
 
 ## Installation on non-physical machines
