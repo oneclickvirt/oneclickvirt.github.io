@@ -4,6 +4,10 @@ outline: deep
 
 # 开设macOS虚拟机
 
+::: tip 通过 OneClickVirt 面板创建
+如果从主控创建 PVE macOS 安装型虚拟机，主控会自动检查 amd64、可读写 `/dev/kvm` 和资源门槛，准备 OpenCore、OVMF、CPU 参数、EFI 磁盘和安装介质，并等待虚拟机连续运行。仍需在控制台完成 macOS 引导、安装和网络配置。下面的步骤是直接操作 PVE 的手动流程，不要和面板任务重复执行。
+:::
+
 ## 前置需求
 
 系统和硬件配置要求 --> 检测环境

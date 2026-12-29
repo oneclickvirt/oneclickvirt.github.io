@@ -14,6 +14,10 @@ Android runs on a server with [Docker](./docker_install) installed. Your browser
 
 For iOS, see the [iDroid deployment guide](./docker_ios).
 
+::: tip Using OneClickVirt
+When the controller creates a Docker Android instance, it selects the ReDroid Binder or Docker-Android KVM path, creates the web viewer and waits for guest readiness. Continue with the manual commands below only for a direct Docker-host deployment.
+:::
+
 ## Deploy ReDroid with the one-click script {#one-click-deployment}
 
 [ReDroid](https://github.com/remote-android/redroid-doc) uses the host kernel. [ws-scrcpy](https://github.com/NetrisTV/ws-scrcpy) connects to Android over ADB and provides the web console. A VPS without nested virtualization can run this setup if the provider allows the required kernel modules and privileged containers.

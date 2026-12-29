@@ -341,6 +341,24 @@ To use a custom image, click **Add Image**. Select the node type, instance type,
 
 ![Add Image form](./images/image-form.jpg)
 
+### What the controller automates
+
+When OneClickVirt creates an instance, it reads host capabilities reported by a current Agent. Older Agents and SSH nodes use the compatible remote probe. The node enrollment and edit pages do not gain manual hardware switches. The creation form filters combinations that do not match the Provider, architecture, KVM, Binder, privileged-container, seccomp, CPU, memory and disk requirements, and tasks report a specific reason when a check fails.
+
+Image import, instance initialization and guest boot are separate phases. Each phase has a default wait budget, and an individual image can override one phase without changing the global defaults. A slow image therefore gets more time only where it needs it.
+
+- **Windows**: PVE, LXD and Incus prepare the installer image, patch required boot files, create the system disk, attach the media and verify the VM running state. Windows 11 virtual TPM and host capability checks happen before creation.
+- **Android**: ReDroid prepares the Binder device and web viewer. Docker-Android uses KVM and noVNC. PVE Android-x86/BlissOS selects the installer disk, firmware, graphics and boot order automatically.
+- **iOS/iDroid**: The image appears only after ARM64, kernel, memory and disk requirements are confirmed. The controller creates the controlled Web Console and includes firmware download and first-frame readiness in the boot check.
+- **macOS**: Supported PVE creation prepares OpenCore, UEFI, CPU arguments and installation media, then checks KVM, architecture and resources. The controller does not force creation on an unsuitable host.
+
+The “still manual” column below only contains guest-installer interactions that cannot be safely replaced. The panel issues a short-lived console entry. Keep its ticket private.
+
+### Remaining manual boundary
+
+Windows partitioning, accounts and driver confirmation, Android installer partitioning and first network setup, and macOS boot-menu, system-install and network steps still happen inside the guest console. iDroid's first firmware download is controlled by its upstream project and Apple's license terms. The controller waits for it and checks viewer state, but does not bundle Apple firmware. Host-side macOS IOMMU, VFIO, graphics blacklisting and reboots change the host OS, so the administrator must decide based on that host. The controller does not apply those changes during node enrollment.
+
+
 ### Installer and viewer checks
 
 For a new instance, select the node and the image first. The controller uses the node capabilities and the selected image. There is no extra hardware switch to set.

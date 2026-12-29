@@ -32,6 +32,10 @@ python3 check-mobile-viewer.py --preflight ios
 
 For iDroid the script checks ARM64, Linux 5.13 or newer and at least 8 GiB of Docker memory. Confirm that the host is native ARM64 and allows `seccomp=unconfined` separately. It also checks for 40 GiB free in the default Docker volume directory. If the directory is inaccessible or inside a separate VM, check the storage there. Exit code 1 means that a requirement failed or could not be verified.
 
+::: tip Using OneClickVirt
+When the controller creates iDroid, it checks the ARM64 host requirements, creates the controlled Web Console, preserves the data volume and waits for the viewer's first frame. For a direct Docker deployment, follow the commands below. Do not expose the internal port to the public internet.
+:::
+
 ## Start iDroid
 
 The upstream command requires `seccomp=unconfined`, which disables Docker's default system call filter for this container. Use an isolated test environment. Keep the viewer bound to the host's loopback address as shown below and off the public internet.

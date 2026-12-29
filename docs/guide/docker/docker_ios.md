@@ -32,6 +32,10 @@ python3 check-mobile-viewer.py --preflight ios
 
 脚本核对 ARM64、Linux 5.13 及以上版本和至少 8 GiB 的 Docker 内存。仍需确认处理器为原生 ARM64，且允许使用 `seccomp=unconfined`。脚本还会检查 Docker 默认卷目录是否有 40 GiB 可用空间。目录不可读或位于独立虚拟机时，请在对应环境核实。退出码 1 表示有条件不满足或无法确认。
 
+::: tip 通过 OneClickVirt 面板创建
+从主控创建 iDroid 时，主控会检查 ARM64 宿主条件、创建受控 Web Console、保留数据卷并等待查看器收到首帧。直接使用 Docker 部署时，再按本页命令执行；不要把内部端口公开到公网。
+:::
+
 ## 启动 iDroid
 
 上游启动命令需要 `seccomp=unconfined`，会关闭 Docker 对该容器的默认系统调用过滤。建议使用独立的测试环境。下例只在本机监听 `8080`，请勿将控制页面直接开放到公网。

@@ -14,6 +14,10 @@ Android 在安装了 [Docker](./docker_install) 的服务器上运行。浏览�
 
 如果需要在浏览器中体验 iOS，请参阅 [iDroid 部署指南](./docker_ios)。
 
+::: tip 通过 OneClickVirt 面板创建
+从主控创建 Docker Android 实例时，主控会自动判断 ReDroid Binder 或 Docker-Android KVM 路径，创建网页查看器并等待客体就绪。只有直接在 Docker 主机上部署时才需要继续阅读本页的手动命令。
+:::
+
 ## 一键开设 ReDroid 容器 {#一键开设}
 
 [ReDroid](https://github.com/remote-android/redroid-doc) 使用宿主机内核，[ws-scrcpy](https://github.com/NetrisTV/ws-scrcpy) 通过 ADB 连接 Android 并提供网页控制台。没有嵌套虚拟化的 VPS 也可以使用此方案，前提是宿主机允许加载所需内核模块和运行特权容器。

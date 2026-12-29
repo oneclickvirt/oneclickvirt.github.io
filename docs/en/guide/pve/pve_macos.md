@@ -4,6 +4,10 @@ outline: deep
 
 # Setting Up macOS Virtual Machine
 
+::: tip Using the OneClickVirt panel
+When a PVE macOS installer VM is created from the controller, it checks amd64, read-write `/dev/kvm` and resource limits, then prepares OpenCore, OVMF, CPU arguments, the EFI disk and installation media before waiting for the VM to stay running. Finish the macOS boot, installation and network steps in the console. The procedure below is the direct Proxmox workflow. Do not run it again for the same panel task.
+:::
+
 ## Prerequisites
 
 See the left sidebar section `Configuration requirements` for system and hardware prerequisites.
