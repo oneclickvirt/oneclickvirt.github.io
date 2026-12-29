@@ -119,7 +119,7 @@ docker logs --tail 50 android-web
 
 ## 自动检查本机 Docker 的网页入口
 
-使用上面的 Docker 命令部署后，可以在 Docker 宿主机用 Python 3.8 或更新版本运行[检查脚本](https://www.spiritlhl.net/scripts/check-mobile-viewer.py)。脚本自动读取本机映射端口并输出 SSH 隧道命令，不会更改容器或端口配置。脚本检查 noVNC 和 Android 启动标志。桌面能否操作仍需打开浏览器确认。
+使用上面的 Docker 命令部署后，可以在 Docker 宿主机用 Python 3.8 或更新版本运行[检查脚本](https://www.spiritlhl.net/scripts/check-mobile-viewer.py)。脚本自动读取本机映射端口并输出 SSH 隧道命令，不会更改容器或端口配置。脚本检查 noVNC、Android 启动标志和前台窗口。若仍在初始化、窗口服务不可用或出现无响应弹窗，脚本会继续等待。桌面能否操作仍需打开浏览器确认。
 
 ```shell
 curl -fSL https://www.spiritlhl.net/scripts/check-mobile-viewer.py -o check-mobile-viewer.py

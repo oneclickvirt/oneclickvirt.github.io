@@ -113,7 +113,7 @@ Stop the instance with `docker stop android-web` and start it again with `docker
 
 ## Check the local Docker viewer automatically
 
-For the Docker command above, run the [check script](https://www.spiritlhl.net/scripts/check-mobile-viewer.py) on the Docker host with Python 3.8 or newer. It finds the actual local port and prints the SSH command. It leaves the container and port mappings unchanged. The script checks noVNC and Android boot completion. Confirm the desktop in your browser.
+For the Docker command above, run the [check script](https://www.spiritlhl.net/scripts/check-mobile-viewer.py) on the Docker host with Python 3.8 or newer. It finds the actual local port and prints the SSH command. It leaves the container and port mappings unchanged. The script checks noVNC, Android boot completion and the foreground window. It keeps waiting during startup, when the window service is unavailable or while an app is unresponsive. Confirm interaction in your browser.
 
 ```shell
 curl -fSL https://www.spiritlhl.net/scripts/check-mobile-viewer.py -o check-mobile-viewer.py

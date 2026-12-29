@@ -147,6 +147,20 @@ def get(port, path):
         conn.close()
 
 
+def has_app_window(windows):
+    # sys.boot_completed can remain set across a framework crash. Reject
+    # setup placeholders and ANRs without printing app names or window titles.
+    focus = re.findall(r"(?im)^\s*mCurrentFocus=(.+)$", windows)
+    if len(focus) != 1 or not focus[0].lower().startswith("window{"):
+        return False
+    window = focus[0].lower().strip()
+    if re.fullmatch(r"window\{\S+ u0 immersivemodeconfirmation\}", window):
+        app = re.search(r"(?im)^\s*mFocusedApp=ActivityRecord\{\S+ u0 (\S+)", windows)
+        window = app[1].lower() if app else ""
+    return "/" in window and not any(word in window for word in
+                                     ("fallbackhome", "not responding", "application error"))
+
+
 def check(name):
     cid, guest, port = binding(name)
     if not get(port, "/"):
@@ -170,7 +184,12 @@ def check(name):
         adb = ("exec", "--user", "1300:1301", cid, "timeout", "-k", "1", "7", "adb", "shell")
         if docker(*adb, "getprop", "sys.boot_completed") != "1":
             raise Pending("Android is still booting")
-        message = "Android boot completed and noVNC responded. Check the desktop in your browser"
+        windows = docker(*adb, 'dumpsys window displays | grep -E "mCurrentFocus=|mFocusedApp=" | head -2')
+        if "mCurrentFocus=" not in windows:
+            windows = docker(*adb, 'dumpsys window | grep -E "mCurrentFocus=|mFocusedApp=" | head -2')
+        if not has_app_window(windows):
+            raise Pending("Android has no usable foreground app yet")
+        message = "Android has a foreground app and noVNC responded. Check interaction in your browser"
     if binding(name) != (cid, guest, port):
         raise Pending("Container or binding changed during the check")
     return message, port

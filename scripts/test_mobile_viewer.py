@@ -75,14 +75,24 @@ class TestViewer(unittest.TestCase):
 
     def test_android_requires_boot_and_unchanged_mapping(self):
         info = container(android=True)
+        window = "mCurrentFocus=Window{123 u0 com.android.launcher3/.Launcher}"
         for boot, after in [("0", info), ("1", container(android=True, port=19999))]:
-            with patch.object(viewer, "docker", side_effect=[info, boot, after]), patch.object(viewer, "get", return_value=b"ok"):
+            with patch.object(viewer, "docker", side_effect=[info, boot, window, after]), patch.object(viewer, "get", return_value=b"ok"):
                 with self.assertRaises(viewer.Pending):
                     viewer.check("test")
-        with patch.object(viewer, "docker", side_effect=[info, "1", info]) as docker, patch.object(viewer, "get", return_value=b"ok"):
+        with patch.object(viewer, "docker", side_effect=[info, "1", "", window, info]) as docker, patch.object(viewer, "get", return_value=b"ok"):
             self.assertEqual(viewer.check("test")[1], 18080)
             self.assertIn("sys.boot_completed", docker.call_args_list[1].args)
             self.assertIn("timeout", docker.call_args_list[1].args)
+
+    def test_android_boot_flag_survives_system_server_crash(self):
+        for focus in ["Can't find service: window", "mCurrentFocus=null",
+                      "mCurrentFocus=Window{a u0 com.android.settings/.FallbackHome}",
+                      "mCurrentFocus=Window{a u0 Application Not Responding: com.android.systemui}"]:
+            self.assertFalse(viewer.has_app_window(focus))
+        hint = "mCurrentFocus=Window{a u0 ImmersiveModeConfirmation}\n"
+        self.assertFalse(viewer.has_app_window(hint))
+        self.assertTrue(viewer.has_app_window(hint + "mFocusedApp=ActivityRecord{c u0 com.android.launcher3/.Launcher}"))
 
     def test_no_public_or_remote_targets(self):
         for host in ["0.0.0.0", "::", "192.0.2.1"]:
