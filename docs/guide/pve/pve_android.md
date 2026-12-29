@@ -5,7 +5,7 @@ outline: deep
 # Android 虚拟机
 
 ::: tip 通过 OneClickVirt 面板创建
-新建 Android-x86 虚拟机默认使用 VMware 兼容显卡，嵌套环境下的 VESA 兼容路径保留标准显卡。BlissOS 使用 Q35、UEFI 和 VirtIO 显卡，只有宿主机通过无头渲染检查才使用 VirGL。面板优先从 SATA 系统盘启动，空盘会回退到 ISO，安装后可直接从系统盘引导。格式化前请在控制台核实目标盘。下文是直接使用 Proxmox 的手动操作步骤。
+主控按镜像准备 SATA 系统盘、网卡、显卡和固件。Android-x86 默认使用 VMware 兼容显卡，部分嵌套环境可用 VESA 兼容菜单。BlissOS 使用 Q35、UEFI 和 VirtIO，只有无头渲染探测通过才启用 VirGL。空盘会回退到 ISO，安装后优先从系统盘引导。请对照 [Android-x86 分区](#panel-android) 或 [BlissOS 的 EFI 分区](#panel-bliss) 操作，格式化前核对目标盘。
 :::
 
 ## 安卓系统镜像下载
@@ -78,7 +78,7 @@ CPU数量至少2核
 
 ![9](images/a9.png)  
 
-#### 系统安装
+#### 系统安装 {#panel-android}
 
 进入引导后，选择```Installation```开头的选项
 
@@ -294,7 +294,7 @@ CPU数量至少2核
 
 后续点击continue按钮后，模板成功创建出来，需要手动点击启动并进入VNC界面。
 
-#### 系统安装
+#### 系统安装 {#panel-bliss}
 
 进入引导后，选择```Installation```结尾的选项
 

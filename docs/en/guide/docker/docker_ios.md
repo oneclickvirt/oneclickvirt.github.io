@@ -7,7 +7,7 @@ description: Deploy iDroid with Docker on ARM64 Linux or an Apple silicon Mac an
 
 [iDroid](https://github.com/tiann/iDroid#running-in-docker) uses `ikernel` to provide the kernel interfaces that iOS programs need to run on an ARM64 host. The Docker image includes a web viewer that displays the screen and sends your clicks and gestures to iOS. You can run the image directly without installing Android or an APK.
 
-::: warning Experimental
+::: warning Firmware and first boot
 iDroid is under development. Some apps and system services may not work. The image contains no Apple firmware. On first launch it downloads firmware from Apple, so check that your use complies with Apple's license terms before you start.
 :::
 
@@ -23,17 +23,8 @@ Run this on the deployment host to check the architecture, kernel, and memory av
 docker info | grep -E 'Architecture:|Kernel Version:|Total Memory:'
 ```
 
-For a read-only check against OneClickVirt requirements, run the following on the Docker host with Python 3.8 or newer. It does not pull images, create containers or change host settings.
-
-```shell
-curl -fSL https://www.spiritlhl.net/scripts/check-mobile-viewer.py -o check-mobile-viewer.py
-python3 check-mobile-viewer.py --preflight ios
-```
-
-For iDroid the script checks ARM64, Linux 5.13 or newer and at least 8 GiB of Docker memory. Confirm that the host is native ARM64 and allows `seccomp=unconfined` separately. It also checks for 40 GiB free in the default Docker volume directory. If the directory is inaccessible or inside a separate VM, check the storage there. Exit code 1 means that a requirement failed or could not be verified.
-
 ::: tip Using OneClickVirt
-When the controller creates iDroid, it checks the ARM64 host requirements, creates the controlled Web Console, preserves the data volume and waits for the viewer's first frame. For a direct Docker deployment, follow the commands below. Do not expose the internal port to the public internet.
+Select an iDroid image. The controller checks native ARM64, Linux 5.13 or newer, memory and container permissions. It checks the actual volume for 40 GiB free before firmware download. Open **Web Console** after two decodable frames. After first boot the controller requests automatic recovery on Docker restart. Explicitly stopped instances stay stopped. The commands below are for standalone deployments.
 :::
 
 ## Start iDroid
@@ -89,14 +80,3 @@ curl -fsS http://127.0.0.1:8080/api/status
 - **The viewer works on the server but fails locally.** Check that the SSH tunnel is still open and the browser uses the local forwarding port.
 
 For more options, see the upstream [Dockerfile](https://github.com/tiann/iDroid/blob/main/Dockerfile) and [Compose example](https://github.com/tiann/iDroid/blob/main/docker-compose.yml). For Android, follow [Use Android in a browser](./docker_android).
-
-## Check the local Docker viewer automatically
-
-For the Docker command above, run the [check script](https://www.spiritlhl.net/scripts/check-mobile-viewer.py) on the Docker host with Python 3.8 or newer. It finds the actual local port and prints the SSH command. It leaves the container and port mappings unchanged. The script checks the Web Viewer connection and frame count. It does not request a screenshot.
-
-```shell
-curl -fSL https://www.spiritlhl.net/scripts/check-mobile-viewer.py -o check-mobile-viewer.py
-python3 check-mobile-viewer.py idroid-web --wait 7200
-```
-
-Omit `--wait` for one check. Exit code 0 means the checks passed, 1 means the service is pending or unavailable, and 2 indicates an invalid configuration. The script requires a single viewer mapping on `127.0.0.1`.

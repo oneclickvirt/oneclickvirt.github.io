@@ -341,36 +341,23 @@ To use a custom image, click **Add Image**. Select the node type, instance type,
 
 ![Add Image form](./images/image-form.jpg)
 
-### What the controller automates
-
-When OneClickVirt creates an instance, it reads host capabilities reported by a current Agent. Older Agents and SSH nodes use the compatible remote probe. The node enrollment and edit pages do not gain manual hardware switches. The creation form filters combinations that do not match the Provider, architecture, KVM, Binder, privileged-container, seccomp, CPU, memory and disk requirements, and tasks report a specific reason when a check fails.
-
-Image import, instance initialization and guest boot are separate phases. Each phase has a default wait budget, and an individual image can override one phase without changing the global defaults. A slow image therefore gets more time only where it needs it.
-
-- **Windows**: PVE, LXD and Incus prepare the installer image, patch required boot files, create the system disk, attach the media and verify the VM running state. Windows 11 virtual TPM and host capability checks happen before creation.
-- **Android**: ReDroid prepares the Binder device and web viewer. Docker-Android uses KVM and noVNC. PVE Android-x86/BlissOS selects the installer disk, firmware, graphics and boot order automatically.
-- **iOS/iDroid**: The image appears only after ARM64, kernel, memory and disk requirements are confirmed. The controller creates the controlled Web Console and includes firmware download and first-frame readiness in the boot check.
-- **macOS**: Supported PVE creation prepares OpenCore, UEFI, CPU arguments and installation media, then checks KVM, architecture and resources. The controller does not force creation on an unsuitable host.
-
-The “still manual” column below only contains guest-installer interactions that cannot be safely replaced. The panel issues a short-lived console entry. Keep its ticket private.
-
-### Remaining manual boundary
-
-Windows partitioning, accounts and driver confirmation, Android installer partitioning and first network setup, and macOS boot-menu, system-install and network steps still happen inside the guest console. iDroid's first firmware download is controlled by its upstream project and Apple's license terms. The controller waits for it and checks viewer state, but does not bundle Apple firmware. Host-side macOS IOMMU, VFIO, graphics blacklisting and reboots change the host OS, so the administrator must decide based on that host. The controller does not apply those changes during node enrollment.
-
-
 ### Installer and viewer checks
 
-For a new instance, select the node and the image first. The controller uses the node capabilities and the selected image. There is no extra hardware switch to set.
+Enable the image under **System Images**. Choose the node, instance type and image in the creation form. The controller filters the choices using the node's capabilities and probes older agents and SSH nodes remotely. When the Docker volume directory is accessible, free space is measured on its filesystem.
 
-| Image | What the controller checks | What you still need to do |
+| Selected image | What the controller does | What to do in **Web Console** |
 | --- | --- | --- |
-| ReDroid, Docker-Android or iDroid | The host's loopback viewer must respond. The controller also checks Android boot, the emulator launcher or a decodable iDroid frame as appropriate. | Open **Console** in the panel. Keep the ticket private. |
-| Dockurr Windows or macOS | The installation progress page responds on the host. The default wait for that page is five minutes. | Check the guest installation in the console. |
-| [Proxmox Android](../pve/pve_android) | A new VM uses a SATA system disk and a VirtIO NIC. BlissOS uses Q35 and UEFI. A blank disk falls through to the ISO. | Select the installer and confirm partitioning and network settings. |
-| [LXD Windows](../lxd/lxd_windows) or [Incus Windows](../incus/incus_windows) | The controller repacks the ISO and checks for two consecutive running states. A timeout fails the task. | Open the console to finish setup. Check virtual TPM support for Windows 11. |
+| [PVE Windows](../pve/pve_windows#panel-windows) | Attaches the ISO and creates a SATA disk. Adds UEFI and a virtual TPM for Windows 11. Can supply static IPv4 settings for selected stock x64 images. | Verify the target disk, review the license, set up your account and check networking. |
+| [LXD Windows](../lxd/lxd_windows#panel-windows) or [Incus Windows](../incus/incus_windows#panel-windows) | Reuses a patched ISO or adds drivers with tools on the node. Attaches the ISO, tries the system disk first and starts the VM. | Follow Windows Setup. Confirm the disk size before bringing an offline disk online. |
+| [PVE macOS](../pve/pve_macos#panel-macos) | Prepares OpenCore, UEFI, CPU settings and separate installation media. Keeps OpenCore first. | Select the boot volume. Prepare the empty target disk in Disk Utility, finish setup and check networking. |
+| [Dockurr Windows](../docker/docker_windows) or [macOS](../docker/docker_macos) | Prepares persistent storage, starts the runtime and checks the local installation page. | Follow installation progress and complete any first-run prompts. |
+| [ReDroid or Docker-Android](../docker/docker_android) | Sets up Binder or KVM according to the selected image. Checks the boot signal, foreground window and viewer twice. | Verify interaction. No extra viewer installation or public ADB port is needed. |
+| [PVE Android-x86 or BlissOS](../pve/pve_android#panel-android) | Configures graphics and firmware, then tries the system disk before the ISO. | Select installation, verify the partition layout and boot mode, then finish setup. |
+| [iOS / iDroid](../docker/docker_ios) | Checks ARM64, kernel and resources, verifies volume space and waits for firmware initialization and a decodable frame. | Test clicks and swipes. The image contains no Apple firmware. |
 
-In **System Images**, adjust only the stage that needs longer. Image import covers the download and repack. Instance initialization covers creation. Guest boot covers startup and the applicable readiness checks. All three use seconds. Zero selects the provider default. Existing VMs keep their hardware and boot order.
+**Installer started** means you should check installation progress in the console. **Web console and guest display are ready** means you can open the viewer. Neither path assigns a Linux root password. Open the short-lived console link in the panel and keep its ticket private.
+
+Adjust just the slow stage under **System Images**. Import covers downloads and repacking. Initialization covers resource creation. Guest boot covers the desktop or firmware wait. Set each limit in seconds or enter `0` for that stage's default.
 
 ## Port Management
 

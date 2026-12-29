@@ -15,7 +15,7 @@ Android 在安装了 [Docker](./docker_install) 的服务器上运行。浏览�
 如果需要在浏览器中体验 iOS，请参阅 [iDroid 部署指南](./docker_ios)。
 
 ::: tip 通过 OneClickVirt 面板创建
-从主控创建 Docker Android 实例时，主控会自动判断 ReDroid Binder 或 Docker-Android KVM 路径，创建网页查看器并等待客体就绪。只有直接在 Docker 主机上部署时才需要继续阅读本页的手动命令。
+按需要选择 ReDroid 或 Docker-Android 镜像。前者自动准备隔离的 Binder 设备和查看器，后者检查 KVM 并启动 noVNC。主控连续两次确认网页、安卓启动信号和前台窗口可用后，打开实例的**网页控制台**即可。以下命令仅用于独立部署。
 :::
 
 ## 一键开设 ReDroid 容器 {#一键开设}
@@ -53,7 +53,7 @@ curl -fsSL https://cdn.spiritlhl.net/https://raw.githubusercontent.com/oneclickv
 
 ### 重启、排查与移除
 
-两个容器都使用 `unless-stopped`。手动停机先停查看器，启动时先启动安卓。可在宿主机检查端口和日志，使用 Python 3.8 及以上版本运行检查脚本。
+两个容器都使用 `unless-stopped`。手动停机先停查看器，启动时先启动安卓。可在宿主机检查端口和日志。
 
 ```shell
 docker port android
@@ -61,8 +61,6 @@ docker logs --tail 50 android
 docker logs --tail 50 ocv-scrcpy-android
 docker exec ocv-scrcpy-android adb devices
 nginx -t
-curl -fSL https://www.spiritlhl.net/scripts/check-mobile-viewer.py -o check-mobile-viewer.py
-python3 check-mobile-viewer.py android --wait 180
 ```
 
 - 脚本检查安卓启动标志和本机查看器。若 ADB 映射到了公网，先处理端口映射。排查登录页的 `401` 时检查凭据，`502` 时检查查看器日志。自建反向代理还要支持 WebSocket 转发。
@@ -79,15 +77,6 @@ ls -l /dev/kvm
 ```
 
 架构应为 `x86_64`，且 Docker 必须能访问 `/dev/kvm`。如果服务器本身是虚拟机，请确认服务商已开放嵌套虚拟化。缺少 KVM 时可检查是否满足上面的 ReDroid 条件。
-
-如需按 OneClickVirt 的配置要求做只读预检，可在 Docker 宿主机上用 Python 3.8 或更新版本执行以下命令。脚本不会拉取镜像、创建容器或修改宿主机设置。
-
-```shell
-curl -fSL https://www.spiritlhl.net/scripts/check-mobile-viewer.py -o check-mobile-viewer.py
-python3 check-mobile-viewer.py --preflight android
-```
-
-脚本核对 x86_64、至少 8 核 CPU、12 GiB 的 Docker 内存，并以当前用户身份查询 KVM 接口。仍需确认容器内也能访问该设备。脚本还会检查 Docker 默认卷目录是否有 16 GiB 可用空间。目录不可读或位于独立虚拟机时，请在对应环境核实。退出码 1 表示有条件不满足或无法确认。
 
 ### 启动与连接
 
@@ -117,17 +106,6 @@ docker exec android-web adb shell getprop sys.boot_completed
 docker logs --tail 50 android-web
 ```
 
-`sys.boot_completed` 返回 `1` 说明安卓系统已启动完成。如果 noVNC 可以连接但始终没有桌面，请检查 KVM 权限和容器日志。保留示例中的默认图形设置，上游的 `EMULATOR_GPU=host` 模式可能在无窗口状态下运行。
+`sys.boot_completed` 返回 `1` 只表示安卓已发出启动完成信号，窗口服务仍可能无响应。如果 noVNC 可以连接但始终没有桌面，请检查 KVM 权限和容器日志。保留示例中的默认图形设置，上游的 `EMULATOR_GPU=host` 模式可能在无窗口状态下运行。
 
 执行 `docker stop android-web` 停止实例，之后用 `docker start android-web` 启动。重新创建容器时沿用 `android-web-data:/home/androidusr` 即可复用模拟器数据。
-
-## 自动检查本机 Docker 的网页入口
-
-使用上面的 Docker 命令部署后，可以在 Docker 宿主机用 Python 3.8 或更新版本运行[检查脚本](https://www.spiritlhl.net/scripts/check-mobile-viewer.py)。脚本自动读取本机映射端口并输出 SSH 隧道命令，不会更改容器或端口配置。脚本检查 noVNC、Android 启动标志和前台窗口。若仍在初始化、窗口服务不可用或出现无响应弹窗，脚本会继续等待。桌面能否操作仍需打开浏览器确认。
-
-```shell
-curl -fSL https://www.spiritlhl.net/scripts/check-mobile-viewer.py -o check-mobile-viewer.py
-python3 check-mobile-viewer.py android-web --wait 1800
-```
-
-去掉 `--wait` 只检查一次。退出码 0 表示通过，1 表示未就绪或不可用，2 表示配置有误。网页入口必须只有一条绑定到 `127.0.0.1` 的映射。

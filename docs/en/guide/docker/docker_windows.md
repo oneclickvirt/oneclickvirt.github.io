@@ -4,6 +4,10 @@ outline: deep
 
 # Running Windows Virtual Machine in Docker
 
+::: tip Using OneClickVirt
+Choose a `dockurr/windows` image. The controller sets up persistent storage, passes the VM resource settings and checks the local viewer. Open **Web Console** to follow progress. Windows may still be installing. Skip the standalone commands below and keep the viewer port private.
+:::
+
 ## One-Click Deployment (Using Vagrant)
 
 - Shares all resources of the host machine; based on Docker, so it only occupies the size of the system, suitable for multiple instances.

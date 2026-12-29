@@ -1,7 +1,7 @@
 # Running Windows Virtual Machines in LXD
 
 ::: tip Using OneClickVirt
-In LXD, the controller looks for `lxd-imagebuilder` first and uses `distrobuilder` if it is missing. Prepare the tool and its dependencies on the node. The controller handles repacking the original Windows ISO, sizing the disk, attaching the ISO and starting the VM. Windows 11 also needs virtual TPM support. When the VM is running, open its console to complete installation. [Adjust per-image time limits](../oneclickvirt/oneclickvirt_usage#installer-and-viewer-checks) if the ISO takes longer to prepare.
+In LXD, the controller looks for `lxd-imagebuilder` first and uses `distrobuilder` if it is missing. Prepare the tool and its dependencies on the node. The controller handles repacking the original Windows ISO, sizing the disk, attaching the ISO and starting the VM. Windows 11 also needs virtual TPM support. When the VM is running, open its console to complete installation. [Adjust per-image time limits](../oneclickvirt/oneclickvirt_usage#installer-and-viewer-checks) if the ISO takes longer to prepare. The controller tries to give the system disk higher boot priority than the ISO. Skip to the [disk selection screenshots](#panel-windows). You do not need to publish a separate SPICE port.
 :::
 
 ## Verify the LXD Driver
@@ -98,6 +98,8 @@ Eventually, the Zabbly icon will appear and spin for at least 2 minutes. Please 
 ![](images/win1.png)
 
 Once the spinning stops, you'll enter the normal Windows VM installation process, similar to PVE operations.
+
+### Choose the disk in Windows Setup {#panel-windows}
 
 ![](images/win2.jpg)
 

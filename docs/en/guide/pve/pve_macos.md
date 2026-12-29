@@ -4,8 +4,8 @@ outline: deep
 
 # Setting Up macOS Virtual Machine
 
-::: tip Using the OneClickVirt panel
-When a PVE macOS installer VM is created from the controller, it checks amd64, read-write `/dev/kvm` and resource limits, then prepares OpenCore, OVMF, CPU arguments, the EFI disk and installation media before waiting for the VM to stay running. Finish the macOS boot, installation and network steps in the console. The procedure below is the direct Proxmox workflow. Do not run it again for the same panel task.
+::: tip Using OneClickVirt
+The controller checks KVM and architecture, prepares OpenCore, UEFI, CPU settings, the system disk and installation media. Go to the [boot and installation screenshots](#panel-macos). Verify the disk size and purpose before erasing a new empty disk. Keep OpenCore on `sata1`. The system disk `sata0` precedes the installer `sata2`, but OpenCore may still ask you to select a volume. The controller leaves host passthrough, device blacklisting and reboots to the administrator.
 :::
 
 ## Prerequisites
@@ -125,7 +125,7 @@ Here is the information for the example VM:
 Note that VMID can only use numbers from 100 to 256, other numbers are not available
 :::
 
-## macOS System Boot and Installation
+## macOS System Boot and Installation {#panel-macos}
 
 After completing the previous steps, you can see a gray virtual machine waiting to be started in the panel.
 
@@ -141,7 +141,7 @@ After another 3-5 minutes of startup disk loading, four selection boxes will app
 
 ![mac1](images/mac1.png)
 
-After entering, you can see three disks and one image. Find the disk larger than 40G named `QEMU HARDDISK Media`, and click `Erase`.
+Match the disk size and device position to the new empty system disk before clicking `Erase`. Multiple disks may share a name. Stop if you cannot identify the target.
 
 ![mac2](images/mac2.png)  
 
@@ -169,7 +169,7 @@ In the following steps, continue clicking `continue`, then click `Agree`, and th
 
 ![mac9](images/mac9.png)  
 
-Until those three disks appear again, but here you can see the disk larger than 40G named `macos`. Select it and click `continue`.
+Select the volume you just prepared, named `macos` in this example, then click `Continue`.
 
 ![mac10](images/mac10.png)  
 

@@ -15,7 +15,7 @@ Android runs on a server with [Docker](./docker_install) installed. Your browser
 For iOS, see the [iDroid deployment guide](./docker_ios).
 
 ::: tip Using OneClickVirt
-When the controller creates a Docker Android instance, it selects the ReDroid Binder or Docker-Android KVM path, creates the web viewer and waits for guest readiness. Continue with the manual commands below only for a direct Docker-host deployment.
+Choose a ReDroid or Docker-Android image. The controller sets up isolated Binder devices and a viewer for ReDroid or checks KVM and starts noVNC for the emulator. After two successful checks of the viewer, boot signal and foreground window, open **Web Console**. The commands below are for standalone deployments.
 :::
 
 ## Deploy ReDroid with the one-click script {#one-click-deployment}
@@ -47,7 +47,7 @@ Click **list files** in the device list, open `/storage/emulated/0/Download`, dr
 
 ### Restart, troubleshoot, or remove ReDroid
 
-Both containers use `unless-stopped`. Stop the viewer first and start Android first. Run these checks on the Docker host with Python 3.8 or newer.
+Both containers use `unless-stopped`. Stop the viewer first and start Android first. Run these checks on the Docker host.
 
 ```shell
 docker port android
@@ -55,8 +55,6 @@ docker logs --tail 50 android
 docker logs --tail 50 ocv-scrcpy-android
 docker exec ocv-scrcpy-android adb devices
 nginx -t
-curl -fSL https://www.spiritlhl.net/scripts/check-mobile-viewer.py -o check-mobile-viewer.py
-python3 check-mobile-viewer.py android --wait 180
 ```
 
 - The script checks Android boot completion and the local viewer. Correct any public ADB mappings first. For `401` check credentials, and for `502` check viewer logs. A custom reverse proxy must forward WebSocket traffic.
@@ -73,15 +71,6 @@ ls -l /dev/kvm
 ```
 
 The architecture should be `x86_64`, and Docker needs access to `/dev/kvm`. If the host is a VM, check that your provider enables nested virtualization. If KVM is unavailable, check the ReDroid requirements above.
-
-For a read-only check against OneClickVirt requirements, run the following on the Docker host with Python 3.8 or newer. It does not pull images, create containers or change host settings.
-
-```shell
-curl -fSL https://www.spiritlhl.net/scripts/check-mobile-viewer.py -o check-mobile-viewer.py
-python3 check-mobile-viewer.py --preflight android
-```
-
-For Docker-Android the script checks x86_64, 8 CPUs, 12 GiB of Docker memory and the KVM API. It checks access as the current user. Confirm device access inside the container separately. It also checks for 16 GiB free in the default Docker volume directory. If the directory is inaccessible or inside a separate VM, check the storage there. Exit code 1 means that a requirement failed or could not be verified.
 
 ### Start and connect
 
@@ -111,17 +100,6 @@ docker exec android-web adb shell getprop sys.boot_completed
 docker logs --tail 50 android-web
 ```
 
-A `sys.boot_completed` value of `1` confirms Android has finished booting. If noVNC connects but the desktop stays blank, check KVM permissions and the container logs. Keep the default graphics settings shown above, as the upstream `EMULATOR_GPU=host` mode can run headless.
+A `sys.boot_completed` value of `1` indicates a boot signal. The window service can still be unresponsive. If noVNC connects but the desktop stays blank, check KVM permissions and the container logs. Keep the default graphics settings shown above, as the upstream `EMULATOR_GPU=host` mode can run headless.
 
 Stop the instance with `docker stop android-web` and start it again with `docker start android-web`. When recreating the container, keep the `android-web-data:/home/androidusr` mount to reuse your emulator data.
-
-## Check the local Docker viewer automatically
-
-For the Docker command above, run the [check script](https://www.spiritlhl.net/scripts/check-mobile-viewer.py) on the Docker host with Python 3.8 or newer. It finds the actual local port and prints the SSH command. It leaves the container and port mappings unchanged. The script checks noVNC, Android boot completion and the foreground window. It keeps waiting during startup, when the window service is unavailable or while an app is unresponsive. Confirm interaction in your browser.
-
-```shell
-curl -fSL https://www.spiritlhl.net/scripts/check-mobile-viewer.py -o check-mobile-viewer.py
-python3 check-mobile-viewer.py android-web --wait 1800
-```
-
-Omit `--wait` for one check. Exit code 0 means the checks passed, 1 means the service is pending or unavailable, and 2 indicates an invalid configuration. The script requires a single viewer mapping on `127.0.0.1`.

@@ -5,7 +5,7 @@ outline: deep
 # 在 LXD 中运行 Windows 虚拟机
 
 ::: tip 通过 OneClickVirt 面板创建
-LXD 节点优先使用 `lxd-imagebuilder`，找不到时使用 `distrobuilder`。在节点准备好工具和依赖后，主控会修补 Windows 原版 ISO、配置系统盘、挂载镜像并启动虚拟机。Windows 11 还需要节点支持虚拟 TPM。虚拟机运行后，打开控制台完成安装。若修补耗时长，可单独[调整该镜像的导入等待上限](../oneclickvirt/oneclickvirt_usage#安装和浏览器入口检查)。
+LXD 节点优先使用 `lxd-imagebuilder`，找不到时使用 `distrobuilder`。在节点准备好工具和依赖后，主控会修补 Windows 原版 ISO、配置系统盘、挂载镜像并启动虚拟机。Windows 11 还需要节点支持虚拟 TPM。虚拟机运行后，打开控制台完成安装。若修补耗时长，可单独[调整该镜像的导入等待上限](../oneclickvirt/oneclickvirt_usage#安装和浏览器入口检查)。主控会尝试让系统盘优先于 ISO 启动。可直接看[安装器选盘截图](#panel-windows)，无需单独开放 SPICE 端口。
 :::
 
 ## 检查 lxd 驱动
@@ -102,6 +102,8 @@ echo "SPICE HTML5 console on http://${SERVER_IP}:6080/spice_auto.html"
 ![](images/win1.png)
 
 转圈圈完毕就会进入正常的Win虚拟机安装流程，类比PVE的操作即可。
+
+### 控制台内选盘和安装 {#panel-windows}
 
 ![](images/win2.jpg)
 

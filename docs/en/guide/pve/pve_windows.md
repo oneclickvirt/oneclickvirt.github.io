@@ -4,6 +4,10 @@ outline: deep
 
 # Setting Up Windows Visual Machine
 
+::: tip Using OneClickVirt
+The panel downloads and attaches the ISO, creates a SATA system disk and selects E1000 for stock media or VirtIO for supported driver-integrated images. Windows 11 adds UEFI and a virtual TPM. New VMs try the disk before the ISO, so installation reboots normally need no manual ejection. Skip to the [console screenshots](#panel-windows).
+:::
+
 ## Choose KVM virtualization or QEMU's TCG emulation at startup
 
 The host itself, if it supports nested virtualization, can use ```host``` or ```kvm64``` or ```qemu64``` type CPUs
@@ -83,7 +87,7 @@ In the `Confirm` window, click `Finish`.
 
 ![finish](images/finish.png)
 
-### 3. Graphical Installation Configuration
+### 3. Graphical Installation Configuration {#panel-windows}
 Click on the template you've set up on the left, click `Start` in the upper right corner to start the virtual machine, then click `Console` to enter the `VNC` interface and wait for the operating system to boot.
 
 ![console](images/start.png)
@@ -111,10 +115,12 @@ After installation is complete, you'll be asked to set a password during first l
 
 Once setup is complete, there's a pop-up box on the left side of the NOVNC page. Click the first button, then follow the login prompt by pressing `Ctrl`+`Alt`+last button to enter the login page.
 
-### 4. Network Initialization
-Since the PVE is set up with a static network through this project, you need to manually modify the bound IP address after logging in, rather than using DHCP.
+### 4. Network Initialization {#panel-network}
 
-Right-click in the bottom right corner of the desktop and select `Open Network and Internet settings`. In the settings page that appears, click `Change adapter options`.
+For managed PVE IPv4 NAT, the controller can attach an extra CD with TCP/IP and DNS settings for the assigned NIC. This applies to selected stock Windows 10, 11 and Server 2016–2025 x64 catalog ISOs when the node has `genisoimage` or `xorriso`. It leaves disk selection, licensing and accounts to you. Check the address after login. If it matches and networking works, skip this section.
+
+If the settings were not applied, open the Ethernet adapter properties as shown. Use the private IP and gateway reserved for the VM. The screenshot is an example. Do not use the VMID as the final octet.
+
 ![win9](images/net1.png)
 
 In the `Network Connections`, select `Ethernet` and click `Change settings of this connection`.
@@ -124,14 +130,14 @@ In the popup window, select `Internet Protocol Version 4 (TCP/IPv4)` and click `
 ![win11](images/net3.png)
 
 In the new dialog box, select `Use the following IP address` and enter:
-IP address(I): `172.16.1.xxx` (replace xxx with your desired IP, I used 100 for convenience as my vmid is 100)
+IP address(I): `172.16.1.xxx` (example only)
 Subnet mask(U): `255.255.255.0`
 Default gateway(D): `172.16.1.1`
 
 Then select `Use the following DNS server addresses` and enter:
 ```
 8.8.8.8
-144.144.144.144
+8.8.4.4
 ```
 
 Click OK in the bottom right corner, and make sure `Validate settings upon exit` is NOT checked.

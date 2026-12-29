@@ -7,7 +7,7 @@ description: 在 ARM64 Linux 或 Apple 芯片 Mac 上用 Docker 部署 iDroid，
 
 [iDroid](https://github.com/tiann/iDroid#running-in-docker) 通过 `ikernel` 提供 iOS 所需的内核接口，让 iOS 程序在 ARM64 主机上运行。部署 Docker 镜像后，用浏览器打开内置的 Web Viewer 就能查看画面、点击和滑动，无需先安装 Android 或下载 APK。
 
-::: warning 实验性方案
+::: warning 固件与首次启动
 iDroid 仍在开发中，部分应用和系统服务可能无法正常使用。镜像不含 Apple 固件。首次启动会从 Apple 服务器下载固件，请先确认你的用途符合 Apple 的许可条款。
 :::
 
@@ -23,17 +23,8 @@ iDroid 仍在开发中，部分应用和系统服务可能无法正常使用。�
 docker info | grep -E 'Architecture:|Kernel Version:|Total Memory:'
 ```
 
-如需按 OneClickVirt 的配置要求做只读预检，可在 Docker 宿主机上用 Python 3.8 或更新版本执行以下命令。脚本不会拉取镜像、创建容器或修改宿主机设置。
-
-```shell
-curl -fSL https://www.spiritlhl.net/scripts/check-mobile-viewer.py -o check-mobile-viewer.py
-python3 check-mobile-viewer.py --preflight ios
-```
-
-脚本核对 ARM64、Linux 5.13 及以上版本和至少 8 GiB 的 Docker 内存。仍需确认处理器为原生 ARM64，且允许使用 `seccomp=unconfined`。脚本还会检查 Docker 默认卷目录是否有 40 GiB 可用空间。目录不可读或位于独立虚拟机时，请在对应环境核实。退出码 1 表示有条件不满足或无法确认。
-
 ::: tip 通过 OneClickVirt 面板创建
-从主控创建 iDroid 时，主控会检查 ARM64 宿主条件、创建受控 Web Console、保留数据卷并等待查看器收到首帧。直接使用 Docker 部署时，再按本页命令执行；不要把内部端口公开到公网。
+选择 iDroid 镜像后，主控核对原生 ARM64、Linux 5.13 及以上版本、内存和容器权限，并在固件下载前检查实际数据卷是否有 40 GiB 可用空间。查看器连续两次返回可解码画面后，打开实例的**网页控制台**。首次成功后主控会尝试启用随 Docker 自动恢复，手动停机的实例保持停止。以下命令仅用于独立部署。
 :::
 
 ## 启动 iDroid
@@ -89,14 +80,3 @@ curl -fsS http://127.0.0.1:8080/api/status
 - **服务器上能访问，本地浏览器打不开**时，检查 SSH 隧道是否仍在运行，以及浏览器端口是否与本地转发端口一致。
 
 更多设置见上游的 [Dockerfile](https://github.com/tiann/iDroid/blob/main/Dockerfile) 和 [Compose 示例](https://github.com/tiann/iDroid/blob/main/docker-compose.yml)。如需运行安卓，请参阅[在浏览器中使用 Android](./docker_android)。
-
-## 自动检查本机 Docker 的网页入口
-
-使用上面的 Docker 命令部署后，可以在 Docker 宿主机用 Python 3.8 或更新版本运行[检查脚本](https://www.spiritlhl.net/scripts/check-mobile-viewer.py)。脚本自动读取本机映射端口并输出 SSH 隧道命令，不会更改容器或端口配置。脚本检查 Web Viewer 是否已连接并收到画面，不请求截图。
-
-```shell
-curl -fSL https://www.spiritlhl.net/scripts/check-mobile-viewer.py -o check-mobile-viewer.py
-python3 check-mobile-viewer.py idroid-web --wait 7200
-```
-
-去掉 `--wait` 只检查一次。退出码 0 表示通过，1 表示未就绪或不可用，2 表示配置有误。网页入口必须只有一条绑定到 `127.0.0.1` 的映射。

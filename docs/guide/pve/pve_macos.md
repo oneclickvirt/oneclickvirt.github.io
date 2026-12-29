@@ -5,7 +5,7 @@ outline: deep
 # 开设macOS虚拟机
 
 ::: tip 通过 OneClickVirt 面板创建
-如果从主控创建 PVE macOS 安装型虚拟机，主控会自动检查 amd64、可读写 `/dev/kvm` 和资源门槛，准备 OpenCore、OVMF、CPU 参数、EFI 磁盘和安装介质，并等待虚拟机连续运行。仍需在控制台完成 macOS 引导、安装和网络配置。下面的步骤是直接操作 PVE 的手动流程，不要和面板任务重复执行。
+主控检查 KVM 与架构，准备 OpenCore、UEFI、CPU 参数、系统盘和安装介质。请直接看[引导和安装截图](#panel-macos)。核对磁盘容量和用途，只处理新建空盘。保留 `sata1` 上的 OpenCore。系统盘 `sata0` 优先于安装介质 `sata2`，仍可能需要在 OpenCore 选卷。主控不会自动修改宿主机直通、屏蔽设备或重启。
 :::
 
 ## 前置需求
@@ -149,7 +149,7 @@ curl -L https://cdn.spiritlhl.net/https://raw.githubusercontent.com/oneclickvirt
 注意这里的VMID仅可使用100到256，其他数字不可用
 :::
 
-## macOS系统引导和安装
+## macOS系统引导和安装 {#panel-macos}
 
 前面的流程走完后，面板端可以看到一个灰色的虚拟机待启动
 
@@ -165,7 +165,7 @@ curl -L https://cdn.spiritlhl.net/https://raw.githubusercontent.com/oneclickvirt
 
 ![mac1](images/mac1.png)
 
-进入后可以看到有三个盘和一个镜像，找到那个盘大小大于40G且名字叫```QEMU HARDDISK Media```的盘，点击```Erase```
+进入后可以看到有三个盘和一个镜像，按创建时的容量和设备位置确认目标是新建空白系统盘，再点击 `Erase`。不要只按名称或容量判断，无法确认时请停止操作
 
 ![mac2](images/mac2.png)  
 
@@ -193,7 +193,7 @@ curl -L https://cdn.spiritlhl.net/https://raw.githubusercontent.com/oneclickvirt
 
 ![mac9](images/mac9.png)  
 
-直到又出现那三个盘，但在这块可以那个盘大小大于40G且名字叫```macos```的盘，选择它，然后点击```continue```
+选择刚才准备的目标卷（示例名称为 `macos`），点击 `Continue`。
 
 ![mac10](images/mac10.png)  
 
