@@ -12,6 +12,10 @@ outline: deep
 Debian 10 和 11 仅供旧环境兼容。安装脚本在首次更新前将已退役的 Debian 官方 `.list` 软件源切换到官方归档，保留原文件的 `.ocv-original` 副本。第三方镜像和 `.sources` 文件请单独检查。归档只提供历史软件包。PVE 6.4 可使用旧版 EFI 磁盘参数，缺少虚拟 TPM 2.0 和 OpenCore 磁盘导入功能，面板会过滤 Windows 11 和 macOS 安装镜像。
 :::
 
+:::warning Debian 9 与 PVE 5
+当前官方归档返回 `EXPKEYSIG 0D9A1950E2EF0603`。安装脚本会在修改 DNS 和网卡前检查归档签名。校验失败时请保留原服务器，另选 Debian 12 或 13 部署。请勿关闭 APT 签名校验或回拨系统时间。
+:::
+
 ## 在非物理机器上进行安装
 
 本方法安装的Proxmox可后续使用本项目的所有脚本。

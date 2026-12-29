@@ -12,6 +12,10 @@ For low-configuration hosts, it is recommended to check the contents of the ```C
 Use Debian 10 and 11 only for legacy deployments. Before the first update, the installer moves retired official Debian entries in `.list` files to the signed Debian archive and saves the original as `.ocv-original`. Review third-party mirrors and `.sources` files separately. Archived packages no longer receive regular updates. PVE 6.4 uses legacy EFI disks and lacks virtual TPM 2.0 and OpenCore disk import support. The controller filters out Windows 11 and macOS installers on those nodes.
 :::
 
+:::warning Debian 9 and PVE 5
+The official archive currently returns `EXPKEYSIG 0D9A1950E2EF0603`. The installer checks the archive signature before changing DNS or network interfaces. If verification fails, keep the existing server intact and install on Debian 12 or 13. Keep APT signature checks enabled and the system clock accurate.
+:::
+
 ## Installation on non-physical machines
 
 Proxmox installed by this method can subsequently use all scripts of this project.

@@ -24,7 +24,8 @@ The installer can use a public or private IPv4 as the main PVE address for hosts
 
 The one-click installation script currently targets Debian systems only. Non-Debian systems are not supported through the APT workflow in this project. For other systems, use ISO installation or the manual/custom methods described in the FAQ section.
 
-- System requirements: x86_64 supports Debian 9/10/11/12/13, with Debian 12+ recommended; ARM64 uses Debian/Armbian 12 or 13, and riscv64 uses the Debian 13 PXVIRT track
+- For new x86_64 installations, use Debian 12 with PVE 8 or Debian 13 with PVE 9. Debian 10 and 11 are for legacy environments. On Debian 9, APT currently rejects the PVE 5 archive because its signing key has expired.
+- For ARM64 use Debian or Armbian 12 or 13. For riscv64 use the Debian 13 PXVIRT track.
 
 :::tip
 Debian 12+ is recommended. Debian 11 has caused network restart issues on some dedicated servers.

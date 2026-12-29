@@ -24,7 +24,8 @@ outline: deep
 
 本项目的一键安装脚本只适配Debian系统，非Debian无法通过APT源安装，官方只给了Debian的镜像，其他系统只能使用ISO安装，或使用自定义分区和常见问题分区中的其他方式解决问题。
 
-- 系统要求：x86_64支持Debian 9/10/11/12/13，推荐Debian 12+；ARM64使用Debian/Armbian 12或13，riscv64使用Debian 13的PXVIRT线路
+- x86_64 新装推荐 Debian 12 搭配 PVE 8 或 Debian 13 搭配 PVE 9。Debian 10 和 11 仅用于旧环境兼容。Debian 9 的 PVE 5 归档签名密钥已过期，当前无法通过官方 APT 校验。
+- ARM64 使用 Debian 或 Armbian 12、13，riscv64 使用 Debian 13 的 PXVIRT 线路。
 
 :::tip
 建议debian12+而不是debian11，debian11在部分独立服务器上有网络重启的BUG。
