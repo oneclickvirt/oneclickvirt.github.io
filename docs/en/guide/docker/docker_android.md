@@ -10,7 +10,7 @@ Android runs on a server with [Docker](./docker_install) installed. Your browser
 ::: tip Using OneClickVirt
 Choose a ReDroid or Docker-Android image. The controller sets up isolated Binder devices and a viewer for ReDroid or checks KVM and starts noVNC for the emulator. After two successful checks of the viewer, boot signal and foreground window, open **Web Console**. The commands below are for standalone deployments.
 
-For slower emulators, adjust the image’s **guest boot timeout** in seconds. The default is 1,800 seconds. The built-in `emulator_9.0` image starts with 3,600 seconds for data encryption and app optimization. Entering `0` restores the provider default. The controller sets the interval of the image’s built-in startup checks and independently checks the launcher and noVNC until the deadline.
+The Docker-Android profile in the panel requires x86_64, working KVM, at least 8 vCPUs, 12 GiB of RAM and 16 GiB of disk space. For slower emulators, adjust the image’s **guest boot timeout** in seconds. The default is 1,800 seconds. The built-in `emulator_9.0` image starts with 3,600 seconds for data encryption and app optimization. Entering `0` restores the provider default. The controller sets the interval of the image’s built-in startup checks and independently checks the launcher and noVNC until the deadline.
 
 If noVNC responds but the only local emulator in the container stays `offline`, the controller retries the ADB connection up to twice within the same timeout. You can leave the task running. The desktop and viewer must still pass two consecutive checks.
 :::
@@ -28,7 +28,9 @@ On the ReDroid screen below, open **Gallery**, then select the round Home button
 | --- | --- | --- |
 | ![Android 12 fullscreen tip covering a System UI dialog](../../../guide/docker/images/android-overlay.webp) | ![Wait below Close app in the System UI dialog](../../../guide/docker/images/android-wait.webp) | ![Settings opened from the app drawer after recovery](../../../guide/docker/images/android-settings.webp) |
 
-If creation is still pending, let the checks continue. The controller keeps waiting if it detects a crash or unresponsive app dialog behind the tip. It leaves the choice to you. For repeated timeouts, check host load, KVM and available memory first. Extend the guest boot timeout for that image only if startup is still progressing.
+**The panel cannot open the console while the instance is being created.** The screenshots above show an open noVNC session. If a crash or app timeout dialog is still behind the tip during first boot, the controller keeps checking without pressing any buttons. Wait for the task to finish before trying again. For repeated timeouts, check host load, KVM and available memory first. Extend the guest boot timeout for that image only if startup is still progressing.
+
+A node administrator who needs to see the screen during creation can run `docker port CONTAINER_NAME 6080/tcp` on the Docker host. Verify the container name and the `127.0.0.1` binding. In the [SSH tunnel example below](#docker-android), replace only the **last** `6080` in the forwarding rule with the mapped port. Keep the local browser address unchanged and close the tunnel after the check. Do not run the container creation command again or expose the port publicly.
 :::
 
 ## Standalone deployment options
