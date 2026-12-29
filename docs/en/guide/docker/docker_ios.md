@@ -76,3 +76,14 @@ curl -fsS http://127.0.0.1:8080/api/status
 - **The viewer works on the server but fails locally.** Check that the SSH tunnel is still open and the browser uses the local forwarding port.
 
 For more options, see the upstream [Dockerfile](https://github.com/tiann/iDroid/blob/main/Dockerfile) and [Compose example](https://github.com/tiann/iDroid/blob/main/docker-compose.yml). For Android, follow [Use Android in a browser](./docker_android).
+
+## Check the local Docker viewer automatically
+
+For the Docker command above, run the [check script](https://www.spiritlhl.net/scripts/check-mobile-viewer.py) on the Docker host with Python 3.8 or newer. It finds the actual local port and prints the SSH command. It leaves the container and port mappings unchanged. The script checks the Web Viewer connection and frame count. It does not request a screenshot.
+
+```shell
+curl -fSL https://www.spiritlhl.net/scripts/check-mobile-viewer.py -o check-mobile-viewer.py
+python3 check-mobile-viewer.py idroid-web --wait 7200
+```
+
+Omit `--wait` for one check. Exit code 0 means the checks passed, 1 means the service is pending or unavailable, and 2 indicates an invalid configuration. The script requires a single viewer mapping on `127.0.0.1`.

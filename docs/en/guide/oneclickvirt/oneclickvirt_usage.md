@@ -341,6 +341,19 @@ To use a custom image, click **Add Image**. Select the node type, instance type,
 
 ![Add Image form](./images/image-form.jpg)
 
+### Installer and viewer checks
+
+For a new instance, select the node and the image first. The controller uses the node capabilities and the selected image. There is no extra hardware switch to set.
+
+| Image | What the controller checks | What you still need to do |
+| --- | --- | --- |
+| ReDroid, Docker-Android or iDroid | The host's loopback viewer must respond. The controller also checks Android boot, the emulator launcher or a decodable iDroid frame as appropriate. | Open **Console** in the panel. Keep the ticket private. |
+| Dockurr Windows or macOS | The installation progress page responds on the host. The default wait for that page is five minutes. | Check the guest installation in the console. |
+| [Proxmox Android](../pve/pve_android) | A new VM uses a SATA system disk and a VirtIO NIC. BlissOS uses Q35 and UEFI. A blank disk falls through to the ISO. | Select the installer and confirm partitioning and network settings. |
+| [LXD Windows](../lxd/lxd_windows) or [Incus Windows](../incus/incus_windows) | The controller repacks the ISO and checks for two consecutive running states. A timeout fails the task. | Open the console to finish setup. Check virtual TPM support for Windows 11. |
+
+In **System Images**, adjust only the stage that needs longer. Image import covers the download and repack. Instance initialization covers creation. Guest boot covers startup and the applicable readiness checks. All three use seconds. Zero selects the provider default. Existing VMs keep their hardware and boot order.
+
 ## Port Management
 
 Administrators can inspect and maintain port mapping records under **Resources > Port Management**. Node-side mappings are applied by the corresponding virtualization node. Controller forwarding is intended for tunnel access when a node has no public ingress and currently supports one TCP port per record.

@@ -35,6 +35,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Test the mobile viewer check
+        run: python3 -B scripts/test_mobile_viewer.py
+
       - name: Check documentation
         run: npm run check
 

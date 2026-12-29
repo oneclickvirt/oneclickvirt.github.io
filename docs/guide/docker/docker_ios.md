@@ -76,3 +76,14 @@ curl -fsS http://127.0.0.1:8080/api/status
 - **服务器上能访问，本地浏览器打不开**时，检查 SSH 隧道是否仍在运行，以及浏览器端口是否与本地转发端口一致。
 
 更多设置见上游的 [Dockerfile](https://github.com/tiann/iDroid/blob/main/Dockerfile) 和 [Compose 示例](https://github.com/tiann/iDroid/blob/main/docker-compose.yml)。如需运行安卓，请参阅[在浏览器中使用 Android](./docker_android)。
+
+## 自动检查本机 Docker 的网页入口
+
+使用上面的 Docker 命令部署后，可以在 Docker 宿主机用 Python 3.8 或更新版本运行[检查脚本](https://www.spiritlhl.net/scripts/check-mobile-viewer.py)。脚本自动读取本机映射端口并输出 SSH 隧道命令，不会更改容器或端口配置。脚本检查 Web Viewer 是否已连接并收到画面，不请求截图。
+
+```shell
+curl -fSL https://www.spiritlhl.net/scripts/check-mobile-viewer.py -o check-mobile-viewer.py
+python3 check-mobile-viewer.py idroid-web --wait 7200
+```
+
+去掉 `--wait` 只检查一次。退出码 0 表示通过，1 表示未就绪或不可用，2 表示配置有误。网页入口必须只有一条绑定到 `127.0.0.1` 的映射。

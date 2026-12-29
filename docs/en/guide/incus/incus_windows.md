@@ -1,5 +1,9 @@
 # Running Windows Virtual Machines in Incus
 
+::: tip Using OneClickVirt
+In Incus, the controller uses `distrobuilder`. Prepare the tool and its dependencies on the node. The controller handles repacking the original Windows ISO, sizing the disk, attaching the ISO and starting the VM. Windows 11 also needs virtual TPM support. When the VM is running, open its console to complete installation. [Adjust per-image time limits](../oneclickvirt/oneclickvirt_usage#installer-and-viewer-checks) if the ISO takes longer to prepare.
+:::
+
 ## Verify the Incus Driver
 
 Ensure that `incus info` output contains `qemu`, otherwise you cannot create VMs:

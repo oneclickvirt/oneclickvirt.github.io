@@ -4,6 +4,10 @@ outline: deep
 
 # Android Virtual Machine
 
+::: tip Using the OneClickVirt panel
+For new Android-x86 VMs the controller selects VMware-compatible graphics, retaining standard VGA for the nested VESA compatibility path. BlissOS uses Q35, UEFI and VirtIO graphics. The controller selects VirGL only if the host passes a headless rendering check. The SATA system disk comes first, so a blank disk boots the ISO and an installed disk can boot without ejecting it. Confirm disk contents in the console before formatting. The manual Proxmox procedure follows.
+:::
+
 ## Android System Image Download
 
 Download links for Android system version 9 and earlier:

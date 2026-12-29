@@ -101,3 +101,14 @@ docker logs --tail 50 android-web
 A `sys.boot_completed` value of `1` confirms Android has finished booting. If noVNC connects but the desktop stays blank, check KVM permissions and the container logs. Keep the default graphics settings shown above, as the upstream `EMULATOR_GPU=host` mode can run headless.
 
 Stop the instance with `docker stop android-web` and start it again with `docker start android-web`. When recreating the container, keep the `android-web-data:/home/androidusr` mount to reuse your emulator data.
+
+## Check the local Docker viewer automatically
+
+For the Docker command above, run the [check script](https://www.spiritlhl.net/scripts/check-mobile-viewer.py) on the Docker host with Python 3.8 or newer. It finds the actual local port and prints the SSH command. It leaves the container and port mappings unchanged. The script checks noVNC and Android boot completion. Confirm the desktop in your browser.
+
+```shell
+curl -fSL https://www.spiritlhl.net/scripts/check-mobile-viewer.py -o check-mobile-viewer.py
+python3 check-mobile-viewer.py android-web --wait 1800
+```
+
+Omit `--wait` for one check. Exit code 0 means the checks passed, 1 means the service is pending or unavailable, and 2 indicates an invalid configuration. The script requires a single viewer mapping on `127.0.0.1`.

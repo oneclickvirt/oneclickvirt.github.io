@@ -1,5 +1,9 @@
 # Running Windows Virtual Machines in LXD
 
+::: tip Using OneClickVirt
+In LXD, the controller looks for `lxd-imagebuilder` first and uses `distrobuilder` if it is missing. Prepare the tool and its dependencies on the node. The controller handles repacking the original Windows ISO, sizing the disk, attaching the ISO and starting the VM. Windows 11 also needs virtual TPM support. When the VM is running, open its console to complete installation. [Adjust per-image time limits](../oneclickvirt/oneclickvirt_usage#installer-and-viewer-checks) if the ISO takes longer to prepare.
+:::
+
 ## Verify the LXD Driver
 
 Ensure that `lxc info` output contains `qemu`, otherwise you cannot create VMs:
