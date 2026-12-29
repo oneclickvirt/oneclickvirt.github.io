@@ -14,6 +14,17 @@ Android 在安装了 [Docker](./docker_install) 的服务器上运行。浏览�
 
 如果需要在浏览器中体验 iOS，请参阅 [iDroid 部署指南](./docker_ios)。
 
+## 统一宿主预检
+
+在移动查看器的部署检查前，可以使用跨平台的只读预检汇总宿主能力。它不会拉取镜像、创建容器或修改宿主机：
+
+```shell
+curl -fSL https://www.spiritlhl.net/scripts/ocv-host-preflight.py -o ocv-host-preflight.py
+python3 ocv-host-preflight.py --profile android-redroid
+```
+
+预检通过后，再使用本页的 `check-mobile-viewer.py` 验证已经部署的网页入口和客体桌面。预检的退出码和 `warn` 含义见[统一环境说明](../oneclickvirt/environment_modes)。
+
 ## 一键开设 ReDroid 容器 {#一键开设}
 
 [ReDroid](https://github.com/remote-android/redroid-doc) 使用宿主机内核，[ws-scrcpy](https://github.com/NetrisTV/ws-scrcpy) 通过 ADB 连接 Android 并提供网页控制台。没有嵌套虚拟化的 VPS 也可以使用此方案，前提是宿主机允许加载所需内核模块和运行特权容器。
@@ -64,6 +75,16 @@ python3 check-mobile-viewer.py android --wait 180
 - 脚本检查安卓启动标志和本机查看器。若 ADB 映射到了公网，先处理端口映射。排查登录页的 `401` 时检查凭据，`502` 时检查查看器日志。自建反向代理还要支持 WebSocket 转发。
 - 更换版本前先运行 `docker stop ocv-scrcpy-android android`，备份 `/root/android/data` 并确认数据兼容，再执行 `docker rm ocv-scrcpy-android android`。重新安装默认复用数据，失败时保留数据目录。
 - 停用入口时先核对 `/etc/nginx/conf.d/oneclickvirt-android.conf`、`/etc/nginx/oneclickvirt-android.htpasswd` 和 `/root/android_info`。确认仅供本实例使用后再移除，运行 `nginx -t` 并重新加载 Nginx。
+
+## Docker-Android 宿主预检
+
+Docker-Android 需要 x86_64、至少 8 个可见 CPU、12 GiB Docker 内存、`/dev/kvm` 和 16 GiB Docker 存储空间。可先运行只读预检：
+
+```shell
+python3 ocv-host-preflight.py --profile android-emulator
+```
+
+如果尚未下载脚本，请先按上面的命令获取 `ocv-host-preflight.py`。
 
 ## 通过 Docker-Android 启动模拟器 {#docker-android}
 

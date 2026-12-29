@@ -69,6 +69,17 @@ curl -L https://raw.githubusercontent.com/spiritLHLS/addswap/main/addswap.sh -o 
 curl -L https://cdn.spiritlhl.net/https://raw.githubusercontent.com/spiritLHLS/addswap/main/addswap.sh -o addswap.sh && chmod +x addswap.sh && bash addswap.sh
 ```
 
+## 统一只读预检
+
+在运行 PVE 项目自己的检测脚本前，可以先用统一预检确认架构、CPU、内存、磁盘和 `/dev/kvm`：
+
+```bash
+curl -fSL https://www.spiritlhl.net/scripts/ocv-host-preflight.py -o ocv-host-preflight.py
+python3 ocv-host-preflight.py --profile pve
+```
+
+该脚本只读，不安装 PVE、不修改网络。它不能替代下面 PVE 项目专用的 `check_kernal.sh`，也不会判断供应商的远程救援能力。
+
 ## 检测环境
 
 - 本项目相关脚本执行前务必执行本脚本检测环境，如果不符合安装PVE的要求则无法使用后续的脚本

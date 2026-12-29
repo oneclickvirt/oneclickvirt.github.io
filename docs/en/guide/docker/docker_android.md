@@ -14,6 +14,17 @@ Android runs on a server with [Docker](./docker_install) installed. Your browser
 
 For iOS, see the [iDroid deployment guide](./docker_ios).
 
+## Shared host preflight
+
+Before the mobile viewer check, collect the host requirements with the shared read-only preflight. It does not pull an image, create a container or change the host:
+
+```shell
+curl -fSL https://www.spiritlhl.net/scripts/ocv-host-preflight.py -o ocv-host-preflight.py
+python3 ocv-host-preflight.py --profile android-redroid
+```
+
+After preflight, use `check-mobile-viewer.py` from this page to verify the deployed web endpoint and guest desktop. See [interactive and unattended node setup](../oneclickvirt/environment_modes) for exit codes and `warn` results.
+
 ## Deploy ReDroid with the one-click script {#one-click-deployment}
 
 [ReDroid](https://github.com/remote-android/redroid-doc) uses the host kernel. [ws-scrcpy](https://github.com/NetrisTV/ws-scrcpy) connects to Android over ADB and provides the web console. A VPS without nested virtualization can run this setup if the provider allows the required kernel modules and privileged containers.
@@ -58,6 +69,16 @@ python3 check-mobile-viewer.py android --wait 180
 - The script checks Android boot completion and the local viewer. Correct any public ADB mappings first. For `401` check credentials, and for `502` check viewer logs. A custom reverse proxy must forward WebSocket traffic.
 - To switch versions, run `docker stop ocv-scrcpy-android android`, back up `/root/android/data` and check data compatibility before running `docker rm ocv-scrcpy-android android`. The installer reuses the data directory and preserves it on failure.
 - To retire the endpoint, verify that `/etc/nginx/conf.d/oneclickvirt-android.conf`, `/etc/nginx/oneclickvirt-android.htpasswd` and `/root/android_info` belong to this installation before removal. Test with `nginx -t` and reload Nginx.
+
+## Docker-Android host preflight
+
+Docker-Android requires x86_64, at least 8 visible CPUs, 12 GiB of Docker memory, `/dev/kvm` and 16 GiB of Docker storage. Run the read-only preflight first:
+
+```shell
+python3 ocv-host-preflight.py --profile android-emulator
+```
+
+If you have not downloaded the script yet, use the download command above.
 
 ## Run the Docker-Android emulator {#docker-android}
 

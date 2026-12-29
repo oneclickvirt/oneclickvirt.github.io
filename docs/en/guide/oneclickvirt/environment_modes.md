@@ -6,6 +6,20 @@ outline: deep
 
 This guide covers Incus, LXD, Docker, Podman and Containerd installers, interactive batch creation entry points and uninstallers, as well as the ECS evaluator's environment preparation entry point. A successful installation still requires storage, networking and container connectivity checks. Supported host operating systems and available container images are separate lists.
 
+## Shared read-only host preflight
+
+Before choosing a runtime or guest system, use the shared script to collect the checks repeated throughout these guides. It only reads local state. It does not install packages, load kernel modules, pull images, create instances or change networking:
+
+```bash
+curl -fSL https://www.spiritlhl.net/scripts/ocv-host-preflight.py -o ocv-host-preflight.py
+python3 ocv-host-preflight.py --profile incus
+python3 ocv-host-preflight.py --profile docker
+python3 ocv-host-preflight.py --profile android-redroid
+python3 ocv-host-preflight.py --profile ios --json > preflight.json
+```
+
+Supported profiles are `pve`, `qemu`, `kubevirt`, `incus`, `lxd`, `docker`, `podman`, `containerd`, `android` and `ios`. Exit code `0` means no hard failure was found. Exit code `1` means at least one requirement is missing. A `warn` result means the script cannot safely verify a condition, such as seccomp or routed IPv6, and must not be treated as a pass. Run the platform installer and perform real network and guest startup checks after preflight.
+
 ## Unified variables for live acceptance
 
 Disposable-node acceptance uses the `OCV_` prefix consistently across panel and script drivers: `OCV_LIVE_HOST`, `OCV_LIVE_PASSWORD`, `OCV_LIVE_RUNTIME=incus|lxd`, `OCV_LIVE_MODE=interactive|noninteractive`, and `OCV_LIVE_NETWORK_TYPE=nat_ipv4|ipv6_only|nat_ipv4_ipv6`. With `OCV_LIVE_IPV6=yes`, guest egress, an independent public HTTP probe, and an actual SSH login must each pass; IPv4, ULA, host, or loopback results do not count. Strict IPv6 WebSSH checks use `OCV_WEBSSH_SOURCE_IPV6`, the public source address actually used by the service's SSH connection, never the web endpoint's IPv4. Supply passwords only through secure input or environment variables, never in scripts or reports.
