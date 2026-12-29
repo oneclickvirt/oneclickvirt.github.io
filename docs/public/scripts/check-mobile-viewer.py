@@ -88,7 +88,7 @@ def check(name):
             raise Pending("Waiting for the first iDroid frame")
         message = "iDroid viewer has received frames"
     else:
-        adb = ("exec", "--user", "1300:1301", cid, "adb", "shell")
+        adb = ("exec", "--user", "1300:1301", cid, "timeout", "-k", "1", "7", "adb", "shell")
         if docker(*adb, "getprop", "sys.boot_completed") != "1":
             raise Pending("Android is still booting")
         message = "Android boot completed and noVNC responded. Check the desktop in your browser"

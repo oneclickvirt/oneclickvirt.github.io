@@ -39,6 +39,7 @@ class TestViewer(unittest.TestCase):
         with patch.object(viewer, "docker", side_effect=[info, "1", info]) as docker, patch.object(viewer, "get", return_value=b"ok"):
             self.assertEqual(viewer.check("test")[1], 18080)
             self.assertIn("sys.boot_completed", docker.call_args_list[1].args)
+            self.assertIn("timeout", docker.call_args_list[1].args)
 
     def test_no_public_or_remote_targets(self):
         for host in ["0.0.0.0", "::", "192.0.2.1"]:
