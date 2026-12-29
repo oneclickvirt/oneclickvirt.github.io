@@ -21,6 +21,16 @@ On the ReDroid screen below, open **Gallery**, then select the round Home button
 ![ReDroid home screen with Gallery and the bottom navigation bar](../../../guide/docker/images/redroid-home.webp)
 :::
 
+::: details What if a second dialog appears under the Docker-Android fullscreen tip?
+**Viewing full screen** appears the first time Android enters fullscreen mode. In an open console, select **Got it** to see what is underneath. If **System UI isn't responding** appears, try **Wait**. Once the launcher responds, swipe up, open **Settings** and return to the Home Screen to check touch input.
+
+| Fullscreen tip | Wait for System UI | Open Settings after recovery |
+| --- | --- | --- |
+| ![Android 12 fullscreen tip covering a System UI dialog](../../../guide/docker/images/android-overlay.webp) | ![Wait below Close app in the System UI dialog](../../../guide/docker/images/android-wait.webp) | ![Settings opened from the app drawer after recovery](../../../guide/docker/images/android-settings.webp) |
+
+If creation is still pending, let the checks continue. The controller keeps waiting if it detects a crash or unresponsive app dialog behind the tip. It leaves the choice to you. For repeated timeouts, check host load, KVM and available memory first. Extend the guest boot timeout for that image only if startup is still progressing.
+:::
+
 ## Standalone deployment options
 
 | Host | Deployment | Browser access |

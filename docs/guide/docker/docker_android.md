@@ -21,6 +21,16 @@ Android 在安装了 [Docker](./docker_install) 的服务器上运行。浏览�
 ![ReDroid 桌面上的图库图标及底部导航键](./images/redroid-home.webp)
 :::
 
+::: details Docker-Android 的全屏提示下面还有一个弹窗，怎么办？
+**Viewing full screen** 是第一次进入全屏的提示。在已打开的控制台里，点 **Got it** 可以看到下面的内容。若出现 **System UI isn't responding**，可以先选 **Wait**，给系统一些时间。恢复后，从桌面上滑，打开 **Settings**，再按返回主屏幕的按钮，确认触控有效。
+
+| 全屏提示挡住弹窗 | 选择等待 | 恢复后打开设置 |
+| --- | --- | --- |
+| ![Android 12 全屏提示，下面还有系统界面无响应弹窗](./images/android-overlay.webp) | ![系统界面无响应，等待按钮在关闭应用下方](./images/android-wait.webp) | ![恢复后从应用列表打开的设置页面](./images/android-settings.webp) |
+
+如果面板任务还在等待，请让检查继续。主控发现提示下方仍有无响应或崩溃弹窗时，会继续等待，不会代点按钮。若反复超时，先查宿主机负载、KVM 和可用内存。仅在系统仍有启动进展时，才延长这张镜像的客体启动等待时间。
+:::
+
 ## 独立部署方式
 
 | 宿主机条件 | 部署方案 | 浏览器入口 |
