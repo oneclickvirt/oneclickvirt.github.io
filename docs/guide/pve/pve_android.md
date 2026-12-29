@@ -8,6 +8,12 @@ outline: deep
 主控按镜像准备 SATA 系统盘、网卡、显卡和固件。Android-x86 默认使用 VMware 兼容显卡，部分嵌套环境可用 VESA 兼容菜单。BlissOS 使用 Q35、UEFI 和 VirtIO，只有无头渲染探测通过才启用 VirGL。空盘会回退到 ISO，安装后优先从系统盘引导。请对照 [Android-x86 分区](#panel-android) 或 [BlissOS 的 EFI 分区](#panel-bliss) 操作，格式化前核对目标盘。
 :::
 
+::: details 怎样把 Android-x86 安装到虚拟磁盘？
+在倒计时结束前选择 **Installation – Install Android-x86 to harddisk**。图中第一项只进入临时体验模式。在部分嵌套 KVM 宿主机上，主控校验 8.1-r6 或 9.0-r2 的原版 x86_64 ISO 后，会用 `xorriso` 生成图中的 VESA 兼容菜单。如果看到原版菜单，仍然选择 **Installation**。
+
+![Android-x86 9.0-r2 菜单，VESA 临时体验项位于安装项上方](./images/ocv-android-vesa.webp)
+:::
+
 ## 安卓系统镜像下载
 
 Android系统版本9及以前的镜像下载地址：

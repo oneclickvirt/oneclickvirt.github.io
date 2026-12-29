@@ -8,6 +8,12 @@ outline: deep
 The controller prepares the SATA disk, NIC, graphics and firmware. Android-x86 defaults to VMware-compatible video. Selected nested installations offer a VESA menu. BlissOS uses Q35, UEFI and VirtIO, with VirGL only after a successful headless rendering probe. An empty disk falls back to the ISO. Follow the [Android-x86 partitioning](#panel-android) or [BlissOS EFI partition](#panel-bliss) screenshots and verify the target before formatting.
 :::
 
+::: details How do I install Android-x86 instead of starting a live session?
+To install to the virtual disk, select **Installation – Install Android-x86 to harddisk** before the countdown ends. The first item in this example starts a temporary live session. The extra VESA option appears on selected nested KVM hosts when the controller can verify the original 8.1-r6 or 9.0-r2 x86_64 ISO and build a menu with `xorriso`. If the original menu appears, choose **Installation** there.
+
+![Android-x86 9.0-r2 boot menu with the added VESA option above Installation](../../../guide/pve/images/ocv-android-vesa.webp)
+:::
+
 ## Android System Image Download
 
 Download links for Android system version 9 and earlier:
