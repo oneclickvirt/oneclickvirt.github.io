@@ -18,23 +18,23 @@ For iOS, see the [iDroid deployment guide](./docker_ios).
 
 [ReDroid](https://github.com/remote-android/redroid-doc) uses the host kernel. [ws-scrcpy](https://github.com/NetrisTV/ws-scrcpy) connects to Android over ADB and provides the web console. A VPS without nested virtualization can run this setup if the provider allows the required kernel modules and privileged containers.
 
-Use a dedicated Ubuntu host with IPv4. Allow at least one CPU core, 2 GB RAM, and 15 GB of disk space for older Android releases. Newer releases need more resources. The script tries to load `binder_linux` and `ashmem_linux`. Check [ReDroid's kernel requirements](https://github.com/remote-android/redroid-doc/tree/master/deploy) if either is unavailable.
+Use a dedicated Ubuntu host with IPv4. Allow at least one CPU core, 2 GB RAM, and 15 GB of disk space for older Android releases. Newer releases need more resources. The script checks binderfs and tries to load `binder_linux` when needed. ReDroid uses memfd. Version 16 also needs ashmem compatibility. Choose an `_64only` image on ARM64 hosts without 32-bit support. See [ReDroid’s kernel requirements](https://github.com/remote-android/redroid-doc/tree/master/deploy).
 
 ::: warning Restrict access before installation
-The [setup script](https://github.com/oneclickvirt/docker/blob/main/scripts/oneandroid.sh) runs a privileged container and publishes ADB port `5555` on all interfaces. Block external access to TCP ports `5555` and `8000` (ws-scrcpy) in your cloud firewall or security group first. Nginx authentication covers only the proxy endpoint, which uses plain HTTP by default. Connect over a trusted private network or VPN. Configure HTTPS and access controls before allowing public access.
+The [setup script](https://github.com/oneclickvirt/docker/blob/main/scripts/oneandroid.sh) runs a privileged Android container. New installations bind ADB (`5555`) and ws-scrcpy (`8000`) to `127.0.0.1`. For older installations check `docker port android` and `ss -lnt` and block external access to both ports in your cloud firewall. Nginx authentication covers only the proxy endpoint, which uses plain HTTP by default. Connect over a trusted private network or VPN. Configure HTTPS and access controls before allowing public access.
 :::
 
 ### Install and sign in
 
-Run the following as root. The script creates one container per host with the fixed name `android`. It installs and configures Nginx on port `80`. On a host with existing websites, check for conflicts on that port and at `/etc/nginx/sites-available/reverse-proxy` first.
+Run the following as root. The script creates `android` and its viewer `ocv-scrcpy-android` in the same network namespace. Install one pair per host. Check that Nginx can use port `80` and load `/etc/nginx/conf.d/*.conf`. Check ownership and back up any old `ws-scrcpy.service` or `reverse-proxy` site before migration. The script leaves these in place.
 
 ```shell
 curl -fsSL https://raw.githubusercontent.com/oneclickvirt/docker/main/scripts/create_android.sh -o create_android.sh && bash create_android.sh
 ```
 
 1. Enter the **number** next to the desired Android image. Leave it blank for `8.1.0-latest`. The default web username is `onea`. Leave the password blank to generate a random one. For unattended setup, use `noninteractive=true` and set `ANDROID_WEB_PASSWORD` to supply a password.
-2. If prompted to reboot, restart the host, run `bash create_android.sh` again, and re-enter your choices. Wait for the script to print the login address and credentials.
-3. To use a domain, point its A record to the server's IPv4 address before answering `yes` at the domain prompt. Leave the prompt blank to use the IP address. Open `http://SERVER_IPV4/` or `http://YOUR_DOMAIN/`, sign in, and select **H264 Converter** in the device list.
+2. The viewer runs in Docker without a host Node.js installation or reboot. The default boot check waits up to 180 seconds for two consecutive Android and viewer checks. Nginx must then reject anonymous requests and accept valid credentials. On a slow host run `ANDROID_BOOT_TIMEOUT_SECONDS=600 bash create_android.sh`.
+3. To use a domain, point its A record to the server's IPv4 address before answering `yes` at the domain prompt. Leave the prompt blank to use the IP address. Open `http://SERVER_IPV4/` or `http://YOUR_DOMAIN/`, sign in with the credentials from the next step, and select **H264 Converter** in the device list.
 4. To retrieve the credentials, run `cat /root/android_info` on the server. Keep this file private as it contains the password in plain text.
 
 ### Install an APK file {#install-the-apk-file}
@@ -43,21 +43,21 @@ Click **list files** in the device list, open `/storage/emulated/0/Download`, dr
 
 ### Restart, troubleshoot, or remove ReDroid
 
-The `android` container uses the `unless-stopped` restart policy. On systemd hosts, the installer enables `ws-scrcpy.service`. Other hosts use nohup and need a separate startup configuration for the web service.
+Both containers use `unless-stopped`. Stop the viewer first and start Android first. Run these checks on the Docker host with Python 3.8 or newer.
 
 ```shell
-docker ps -a --filter name=android
+docker port android
 docker logs --tail 50 android
-adb devices
+docker logs --tail 50 ocv-scrcpy-android
+docker exec ocv-scrcpy-android adb devices
 nginx -t
+curl -fSL https://www.spiritlhl.net/scripts/check-mobile-viewer.py -o check-mobile-viewer.py
+python3 check-mobile-viewer.py android --wait 180
 ```
 
-- For `401`, verify the username and password. For `502` immediately after setup, wait a minute or two and refresh. If the error persists, run `systemctl status ws-scrcpy.service nginx` on systemd hosts or check `/root/ws-scrcpy.log` on other hosts.
-- If the screen stays blank after sign-in, check that `adb devices` lists a device in the `device` state and look for kernel module errors in the container logs. A custom reverse proxy must support WebSocket forwarding.
-
-To switch versions, run `docker stop android`, back up `/root/android/data`, then run `docker rm android`. The script reuses this directory on the next installation. Check data compatibility before switching Android versions.
-
-To retire the web console, stop ws-scrcpy as well. On systemd hosts, run `systemctl disable --now ws-scrcpy.service`. Remove `/etc/nginx/sites-enabled/reverse-proxy`, `/etc/nginx/sites-available/reverse-proxy`, `/etc/nginx/passwd_scrcpy_web`, and `/root/android_info` only after confirming they belong exclusively to this instance. Run `nginx -t` and reload Nginx if the check passes.
+- The script checks Android boot completion and the local viewer. Correct any public ADB mappings first. For `401` check credentials, and for `502` check viewer logs. A custom reverse proxy must forward WebSocket traffic.
+- To switch versions, run `docker stop ocv-scrcpy-android android`, back up `/root/android/data` and check data compatibility before running `docker rm ocv-scrcpy-android android`. The installer reuses the data directory and preserves it on failure.
+- To retire the endpoint, verify that `/etc/nginx/conf.d/oneclickvirt-android.conf`, `/etc/nginx/oneclickvirt-android.htpasswd` and `/root/android_info` belong to this installation before removal. Test with `nginx -t` and reload Nginx.
 
 ## Run the Docker-Android emulator {#docker-android}
 

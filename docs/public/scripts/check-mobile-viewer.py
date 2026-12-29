@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the local Docker host or a running Docker-Android or iDroid viewer."""
+"""Check the local Docker host or a running Docker-Android, ReDroid or iDroid viewer."""
 import argparse
 import http.client
 import json
@@ -114,11 +114,16 @@ def binding(name):
     repo = image.split("@", 1)[0].split(":", 1)[0]
     if repo.startswith("docker.io/"):
         repo = repo[len("docker.io/"):]
-    ports = {"budtmo/docker-android": 6080, "ghcr.io/tiann/idroid": 8080}
+    ports = {"budtmo/docker-android": 6080, "ghcr.io/tiann/idroid": 8080, "redroid/redroid": 8000}
     if repo not in ports:
-        raise ValueError("Expected budtmo/docker-android or ghcr.io/tiann/idroid")
+        raise ValueError("Expected budtmo/docker-android, redroid/redroid or ghcr.io/tiann/idroid")
     guest = ports[repo]
-    bindings = (json.loads(raw) or {}).get(str(guest) + "/tcp") or []
+    mappings = json.loads(raw) or {}
+    if not isinstance(mappings, dict):
+        raise ValueError("Unexpected Docker port configuration")
+    if any(item.get("HostIp") != "127.0.0.1" for item in mappings.get("5555/tcp") or []):
+        raise ValueError("ADB port 5555 must not be public")
+    bindings = mappings.get(str(guest) + "/tcp") or []
     if len(bindings) != 1 or bindings[0].get("HostIp") != "127.0.0.1":
         raise ValueError(f"Expected one loopback mapping for {guest}/tcp. Check docker port and avoid public access.")
     port = int(bindings[0]["HostPort"])
@@ -157,6 +162,10 @@ def check(name):
         if type(frames) is not int or frames <= 0:
             raise Pending("Waiting for the first iDroid frame")
         message = "iDroid viewer has received frames"
+    elif guest == 8000:
+        if docker("exec", cid, "getprop", "sys.boot_completed") != "1":
+            raise Pending("ReDroid is still booting")
+        message = "ReDroid boot completed and the local viewer responded. Check the Nginx sign-in page separately"
     else:
         adb = ("exec", "--user", "1300:1301", cid, "timeout", "-k", "1", "7", "adb", "shell")
         if docker(*adb, "getprop", "sys.boot_completed") != "1":

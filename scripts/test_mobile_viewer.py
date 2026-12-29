@@ -94,6 +94,21 @@ class TestViewer(unittest.TestCase):
             with self.assertRaises(ValueError):
                 viewer.require_local_engine()
 
+    def test_redroid_uses_the_guest_and_rejects_public_adb(self):
+        def redroid(address):
+            return "cid running redroid/redroid:11.0.0-latest " + json.dumps({
+                "8000/tcp": [{"HostIp": "127.0.0.1", "HostPort": "18000"}],
+                "5555/tcp": [{"HostIp": address, "HostPort": "5555"}]})
+        with patch.object(viewer, "docker", return_value=redroid("0.0.0.0")), patch.object(viewer, "get") as get:
+            with self.assertRaisesRegex(ValueError, "ADB"):
+                viewer.check("android")
+            get.assert_not_called()
+        info = redroid("127.0.0.1")
+        with patch.object(viewer, "docker", side_effect=[info, "1", info]) as docker, \
+                patch.object(viewer, "get", return_value=b"ok"):
+            self.assertEqual(viewer.check("android")[1], 18000)
+            self.assertEqual(docker.call_args_list[1].args, ("exec", "cid", "getprop", "sys.boot_completed"))
+
     def test_redirect_is_not_followed(self):
         with patch.object(viewer.http.client, "HTTPConnection") as http:
             client = http.return_value

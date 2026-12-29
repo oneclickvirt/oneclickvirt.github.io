@@ -18,15 +18,15 @@ Android 在安装了 [Docker](./docker_install) 的服务器上运行。浏览�
 
 [ReDroid](https://github.com/remote-android/redroid-doc) 使用宿主机内核，[ws-scrcpy](https://github.com/NetrisTV/ws-scrcpy) 通过 ADB 连接 Android 并提供网页控制台。没有嵌套虚拟化的 VPS 也可以使用此方案，前提是宿主机允许加载所需内核模块和运行特权容器。
 
-建议使用有 IPv4 的独立 Ubuntu 主机。旧版 Android 至少预留 1 核 CPU、2 GB 内存和 15 GB 磁盘空间，新版需要更多资源。脚本会尝试加载 `binder_linux` 和 `ashmem_linux`。如果内核缺少相应支持，请先核对 [ReDroid 内核要求](https://github.com/remote-android/redroid-doc/tree/master/deploy)。
+建议使用有 IPv4 的独立 Ubuntu 主机。旧版 Android 至少预留 1 核 CPU、2 GB 内存和 15 GB 磁盘空间，新版需要更多资源。脚本会检查 binderfs，必要时尝试加载 `binder_linux`。容器使用 memfd。ReDroid 16 还需要兼容 ashmem 的内核，在仅支持 64 位应用的 ARM64 主机上请选择 `_64only` 镜像。如果内核缺少相应支持，请先核对 [ReDroid 内核要求](https://github.com/remote-android/redroid-doc/tree/master/deploy)。
 
 ::: warning 先限制端口访问
-[安装脚本](https://github.com/oneclickvirt/docker/blob/main/scripts/oneandroid.sh)使用特权容器，将 ADB 端口 `5555` 映射到所有网卡。安装前请在云防火墙或安全组阻止外部访问 TCP `5555` 和 `8000`（ws-scrcpy）。Nginx 的登录验证只保护代理入口，默认使用明文 HTTP。请通过受信任的私网或 VPN 访问，公网访问需另行配置 HTTPS 和访问控制。
+[安装脚本](https://github.com/oneclickvirt/docker/blob/main/scripts/oneandroid.sh)为安卓使用特权容器。新版把 ADB 的 `5555` 和 ws-scrcpy 的 `8000` 绑定在 `127.0.0.1`。旧版安装请用 `docker port android` 和 `ss -lnt` 核对实际监听地址，并在云防火墙阻止外部访问这两个端口。Nginx 的登录验证只保护代理入口，默认使用明文 HTTP。请通过受信任的私网或 VPN 访问，公网访问需另行配置 HTTPS 和访问控制。
 :::
 
 ### 安装与登录
 
-以 root 身份执行以下命令。脚本固定使用容器名 `android`，每台主机只创建一个实例。它会安装并配置 Nginx，使用端口 `80`。已有网站的主机请先检查端口和 `/etc/nginx/sites-available/reverse-proxy` 是否已被占用。
+以 root 身份执行以下命令。脚本创建 `android` 和共享其网络的查看器 `ocv-scrcpy-android`。每台主机部署一组。先确认 Nginx 可以使用端口 `80` 并加载 `/etc/nginx/conf.d/*.conf`。若已有 `ws-scrcpy.service` 或旧的 `reverse-proxy` 站点，请先确认归属并备份。新脚本不会替你删除旧服务。
 
 ```shell
 curl -fsSL https://raw.githubusercontent.com/oneclickvirt/docker/main/scripts/create_android.sh -o create_android.sh && bash create_android.sh
@@ -39,8 +39,8 @@ curl -fsSL https://cdn.spiritlhl.net/https://raw.githubusercontent.com/oneclickv
 ```
 
 1. 输入镜像列表中的**序号**选择安卓版本，留空默认使用 `8.1.0-latest`。网页用户名默认为 `onea`，密码留空时随机生成。无人值守安装时设置环境变量 `noninteractive=true`，可用 `ANDROID_WEB_PASSWORD` 指定密码。
-2. 如果脚本提示重启，请在重启宿主机后重新执行 `bash create_android.sh` 并再次填写选项。安装完成时才会显示登录地址和凭据。
-3. 绑定域名时，先将域名的 A 记录指向服务器 IPv4，再按提示选择 `yes`。留空则使用 IP。浏览器打开 `http://服务器IPv4/` 或 `http://绑定的域名/`，登录后在设备列表点击 **H264 Converter**。
+2. 脚本在容器内启动查看器，无需在宿主机上安装 Node.js 或重启。默认等待 180 秒，连续两次确认安卓启动和查看器响应后，再验证 Nginx 拒绝未登录请求且允许正确凭据。慢速宿主机可以运行 `ANDROID_BOOT_TIMEOUT_SECONDS=600 bash create_android.sh`。
+3. 绑定域名时，先将域名的 A 记录指向服务器 IPv4，再按提示选择 `yes`。留空则使用 IP。浏览器打开 `http://服务器IPv4/` 或 `http://绑定的域名/`，用下一步的凭据登录后，在设备列表点击 **H264 Converter**。
 4. 如需找回凭据，在服务器执行 `cat /root/android_info`。文件中包含明文密码，请勿公开。
 
 ### 安装 APK 文件 {#安装apk文件}
@@ -49,21 +49,21 @@ curl -fsSL https://cdn.spiritlhl.net/https://raw.githubusercontent.com/oneclickv
 
 ### 重启、排查与移除
 
-`android` 容器采用 `unless-stopped` 重启策略。使用 systemd 的主机会启用 `ws-scrcpy.service`。其他主机通过 nohup 启动网页服务，需要自行配置开机启动。
+两个容器都使用 `unless-stopped`。手动停机先停查看器，启动时先启动安卓。可在宿主机检查端口和日志，使用 Python 3.8 及以上版本运行检查脚本。
 
 ```shell
-docker ps -a --filter name=android
+docker port android
 docker logs --tail 50 android
-adb devices
+docker logs --tail 50 ocv-scrcpy-android
+docker exec ocv-scrcpy-android adb devices
 nginx -t
+curl -fSL https://www.spiritlhl.net/scripts/check-mobile-viewer.py -o check-mobile-viewer.py
+python3 check-mobile-viewer.py android --wait 180
 ```
 
-- 登录返回 `401` 时检查用户名和密码。刚装完出现 `502` 时先等待 1～2 分钟再刷新。仍无响应时，在 systemd 主机执行 `systemctl status ws-scrcpy.service nginx`，其他主机查看 `/root/ws-scrcpy.log`。
-- 能登录但白屏时，检查 `adb devices` 中是否有状态为 `device` 的设备，并查看容器日志中的内核模块错误。使用自建反向代理时，还需支持 WebSocket 转发。
-
-更换版本时，先执行 `docker stop android`，备份 `/root/android/data` 后再执行 `docker rm android`。重新运行脚本会复用该目录，跨版本复用前请确认数据兼容性。
-
-若要彻底停用网页入口，请同时停止 ws-scrcpy。systemd 主机可执行 `systemctl disable --now ws-scrcpy.service`。确认 `/etc/nginx/sites-enabled/reverse-proxy`、`/etc/nginx/sites-available/reverse-proxy`、`/etc/nginx/passwd_scrcpy_web` 和 `/root/android_info` 仅供本实例使用后再移除，运行 `nginx -t` 检查通过后重新加载 Nginx。
+- 脚本检查安卓启动标志和本机查看器。若 ADB 映射到了公网，先处理端口映射。排查登录页的 `401` 时检查凭据，`502` 时检查查看器日志。自建反向代理还要支持 WebSocket 转发。
+- 更换版本前先运行 `docker stop ocv-scrcpy-android android`，备份 `/root/android/data` 并确认数据兼容，再执行 `docker rm ocv-scrcpy-android android`。重新安装默认复用数据，失败时保留数据目录。
+- 停用入口时先核对 `/etc/nginx/conf.d/oneclickvirt-android.conf`、`/etc/nginx/oneclickvirt-android.htpasswd` 和 `/root/android_info`。确认仅供本实例使用后再移除，运行 `nginx -t` 并重新加载 Nginx。
 
 ## 通过 Docker-Android 启动模拟器 {#docker-android}
 
