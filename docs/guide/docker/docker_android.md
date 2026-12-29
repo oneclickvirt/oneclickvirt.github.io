@@ -13,6 +13,8 @@ Android 在安装了 [Docker](./docker_install) 的服务器上运行。浏览�
 面板中的 Docker-Android 需要 x86_64 和可用的 KVM，最低配置为 8 核、12 GiB 内存、16 GiB 磁盘。模拟器启动慢时，可以在**系统镜像**中单独调整客体启动等待时间。单位为秒，默认 1800 秒。内置 `emulator_9.0` 预设 3600 秒，用于首次加密和应用优化。填 `0` 恢复节点类型的默认值。主控自动设置镜像内部的检查间隔，并在设定的时限内独立检查桌面和 noVNC。
 
 若 noVNC 已响应，但容器内唯一的本地模拟器持续显示 `offline`，主控会在原时限内尝试重连 ADB，最多两次。无需登录节点手动重连。只有安卓桌面和网页连续两次通过检查，任务才会显示就绪。
+
+新建的 Docker-Android 实例每次启动都会获得独立的临时目录。主控保留模拟器数据卷，检查旧的设备锁，并在网页检查之外验证 VNC 握手。即使能打开 noVNC 页面，后端没有画面服务时仍会等待。
 :::
 
 ::: details 如何确认安卓桌面可以操作？
@@ -106,6 +108,8 @@ ls -l /dev/kvm
 
 ```shell
 docker run -d --name android-web \
+  --tmpfs /tmp:rw,nosuid,nodev,mode=1777,size=256m \
+  -e EMULATOR_ADDITIONAL_ARGS="-no-snapshot" \
   --device /dev/kvm \
   -e EMULATOR_DEVICE="Samsung Galaxy S10" \
   -e WEB_VNC=true \
@@ -133,3 +137,9 @@ docker logs --tail 50 android-web
 `sys.boot_completed` 返回 `1` 只表示安卓已发出启动完成信号，窗口服务仍可能无响应。如果 noVNC 可以连接但始终没有桌面，请检查 KVM 权限和容器日志。保留示例中的默认图形设置，上游的 `EMULATOR_GPU=host` 模式可能在无窗口状态下运行。
 
 执行 `docker stop android-web` 停止实例，之后用 `docker start android-web` 启动。重新创建容器时沿用 `android-web-data:/home/androidusr` 即可复用模拟器数据。
+
+### 已有容器重启后只有空白网页
+
+在节点检查 `docker logs --tail 80 android-web` 和 `docker exec android-web tail -n 20 /home/androidusr/logs/display_screen.stderr.log`。如果有 `Server is already active for display 0`，先确认旧容器和数据卷归属。升级主控不会改变旧容器的挂载选项。
+
+独立部署时，用 `docker inspect android-web` 检查 Mounts，确认数据在命名卷中。先停机并备份卷，再将旧容器改名保留，按上面的示例使用原来的镜像版本、设备型号、端口和卷名重建。不要同时运行两个使用同一卷的模拟器。面板托管的实例请先让管理员备份并确认恢复方式。删除或重装实例会回收托管卷，不能用来保留旧数据。

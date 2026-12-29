@@ -6,6 +6,10 @@ outline: deep
 
 ::: tip Using OneClickVirt
 Choose a `dockurr/windows` image. The controller sets up persistent storage, passes the VM resource settings and checks the local viewer. Open **Web Console** to follow progress. Windows may still be installing. Skip the standalone commands below and keep the viewer port private.
+
+When creating or reinstalling a Windows 10 or 11 desktop preset (`10`, `10l`, `10e`, `11`, `11l`, `11e`), the controller supplies a unique initial password to the upstream unattended installer. Wait for Setup and first sign-in to finish. Find `OCVUser` and the initial password in the instance details. Change the password in Windows. The panel retains the original value. A controller upgrade leaves existing accounts unchanged.
+
+The VM uses an internal NAT network by default. Web Console needs no public port 3389. For Remote Desktop, confirm the edition supports RDP and first sign-in has finished, then connect over a protected network.
 :::
 
 ::: details What should I do while Windows copies files?

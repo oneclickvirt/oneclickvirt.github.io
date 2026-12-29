@@ -13,6 +13,8 @@ Choose a ReDroid or Docker-Android image. The controller sets up isolated Binder
 The Docker-Android profile in the panel requires x86_64, working KVM, at least 8 vCPUs, 12 GiB of RAM and 16 GiB of disk space. For slower emulators, adjust the image’s **guest boot timeout** in seconds. The default is 1,800 seconds. The built-in `emulator_9.0` image starts with 3,600 seconds for data encryption and app optimization. Entering `0` restores the provider default. The controller sets the interval of the image’s built-in startup checks and independently checks the launcher and noVNC until the deadline.
 
 If noVNC responds but the only local emulator in the container stays `offline`, the controller retries the ADB connection up to twice within the same timeout. You can leave the task running. The desktop and viewer must still pass two consecutive checks.
+
+New Docker-Android containers get a fresh temporary directory on each start. The controller keeps the emulator data volume, checks for stale locks and verifies the VNC greeting. A working noVNC page alone cannot pass the display check.
 :::
 
 ::: details How do I check that the Android desktop responds?
@@ -100,6 +102,8 @@ The architecture should be `x86_64`, and Docker needs access to `/dev/kvm`. If t
 
 ```shell
 docker run -d --name android-web \
+  --tmpfs /tmp:rw,nosuid,nodev,mode=1777,size=256m \
+  -e EMULATOR_ADDITIONAL_ARGS="-no-snapshot" \
   --device /dev/kvm \
   -e EMULATOR_DEVICE="Samsung Galaxy S10" \
   -e WEB_VNC=true \
@@ -127,3 +131,9 @@ docker logs --tail 50 android-web
 A `sys.boot_completed` value of `1` indicates a boot signal. The window service can still be unresponsive. If noVNC connects but the desktop stays blank, check KVM permissions and the container logs. Keep the default graphics settings shown above, as the upstream `EMULATOR_GPU=host` mode can run headless.
 
 Stop the instance with `docker stop android-web` and start it again with `docker start android-web`. When recreating the container, keep the `android-web-data:/home/androidusr` mount to reuse your emulator data.
+
+### The viewer is blank after restarting an existing container
+
+Check `docker logs --tail 80 android-web` and `docker exec android-web tail -n 20 /home/androidusr/logs/display_screen.stderr.log` on the node. If you see `Server is already active for display 0`, identify the container and its volume first. A controller upgrade leaves existing container mounts unchanged.
+
+For a standalone deployment, check `docker inspect android-web` for a named data volume under Mounts. Stop the container and back up the volume. Rename the old container for rollback and recreate it using the example above with the original image version, device, ports and volume name. Only one emulator may use the volume at a time. For a managed instance, have the administrator back up its volume and verify the recovery procedure first. Deleting or reinstalling the instance can remove the managed volume.
