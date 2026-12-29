@@ -6,20 +6,6 @@ outline: deep
 
 适用于 Incus、LXD、Docker、Podman、Containerd 的主体安装、支持交互的批量创建入口和卸载入口，也适用于 ECS 评测脚本的环境准备入口。环境安装成功后还需验证存储、网络和容器连通；宿主系统与容器镜像的支持列表是两回事。
 
-## 统一只读宿主能力预检
-
-在选择运行时或客体系统前，可以用统一脚本把指南中反复出现的检查自动汇总。脚本只读取本机状态，不安装软件、加载内核模块、拉取镜像、创建实例或修改网络：
-
-```bash
-curl -fSL https://www.spiritlhl.net/scripts/ocv-host-preflight.py -o ocv-host-preflight.py
-python3 ocv-host-preflight.py --profile incus
-python3 ocv-host-preflight.py --profile docker
-python3 ocv-host-preflight.py --profile android-redroid
-python3 ocv-host-preflight.py --profile ios --json > preflight.json
-```
-
-支持的 profile 包括 `pve`、`qemu`、`kubevirt`、`incus`、`lxd`、`docker`、`podman`、`containerd`、`android` 和 `ios`。退出码 `0` 表示没有硬性失败，`1` 表示至少有一项条件不满足。`warn` 只代表当前环境无法安全确认，例如 seccomp 或独立 IPv6 路由，不能当作通过。通过预检后仍要执行相应安装器和真实网络、实例启动验收。
-
 ## 真实验收的统一变量
 
 面板与脚本的专用节点验收统一使用 `OCV_` 前缀：`OCV_LIVE_HOST`、`OCV_LIVE_PASSWORD`、`OCV_LIVE_RUNTIME=incus|lxd`、`OCV_LIVE_MODE=interactive|noninteractive` 和 `OCV_LIVE_NETWORK_TYPE=nat_ipv4|ipv6_only|nat_ipv4_ipv6`。设置 `OCV_LIVE_IPV6=yes` 时，IPv6 必须分别通过容器出网、独立公网 HTTP 以及实际 SSH 登录；IPv4、ULA、宿主机或本机回环结果均不计通过。WebSSH 严格 IPv6 验收另设 `OCV_WEBSSH_SOURCE_IPV6`，填写服务实际发起 SSH 的公网来源地址，不能复用网页入口的 IPv4。密码只通过环境变量或安全输入提供，不写入脚本和报告。

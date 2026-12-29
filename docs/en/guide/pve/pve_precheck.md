@@ -65,17 +65,6 @@ Command:
 curl -L https://raw.githubusercontent.com/spiritLHLS/addswap/main/addswap.sh -o addswap.sh && chmod +x addswap.sh && bash addswap.sh
 ```
 
-## Shared read-only preflight
-
-Before running the PVE project's own check, use the shared preflight to inspect architecture, CPU, memory, disk and `/dev/kvm`:
-
-```bash
-curl -fSL https://www.spiritlhl.net/scripts/ocv-host-preflight.py -o ocv-host-preflight.py
-python3 ocv-host-preflight.py --profile pve
-```
-
-This script is read-only. It does not install PVE or change networking. It does not replace the PVE-specific `check_kernal.sh`, and it cannot determine whether the provider has a remote recovery channel.
-
 ## Detecting the environment
 
 - This pre-check must be run before other related scripts. If prerequisites are not met, later PVE scripts may fail.

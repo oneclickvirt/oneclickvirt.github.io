@@ -38,9 +38,6 @@ jobs:
       - name: Test the mobile viewer check
         run: python3 -B scripts/test_mobile_viewer.py
 
-      - name: Test the host preflight check
-        run: python3 -B -m unittest discover -s scripts -p 'test_host_preflight.py' -v
-
       - name: Check documentation
         run: npm run check
 

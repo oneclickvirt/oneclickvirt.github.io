@@ -32,17 +32,6 @@ python3 check-mobile-viewer.py --preflight ios
 
 For iDroid the script checks ARM64, Linux 5.13 or newer and at least 8 GiB of Docker memory. Confirm that the host is native ARM64 and allows `seccomp=unconfined` separately. It also checks for 40 GiB free in the default Docker volume directory. If the directory is inaccessible or inside a separate VM, check the storage there. Exit code 1 means that a requirement failed or could not be verified.
 
-## Shared host preflight
-
-Before starting iDroid, use the read-only preflight to collect the ARM64, Docker kernel, memory and disk requirements:
-
-```shell
-curl -fSL https://www.spiritlhl.net/scripts/ocv-host-preflight.py -o ocv-host-preflight.py
-python3 ocv-host-preflight.py --profile ios
-```
-
-The script does not pull an image, create a container or change the host. It cannot replace an actual container launch with `seccomp=unconfined`, so follow this page when a `warn` result needs confirmation.
-
 ## Start iDroid
 
 The upstream command requires `seccomp=unconfined`, which disables Docker's default system call filter for this container. Use an isolated test environment. Keep the viewer bound to the host's loopback address as shown below and off the public internet.
