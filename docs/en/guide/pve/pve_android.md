@@ -150,13 +150,11 @@ After a while, you'll enter the Android logo screen
 
 #### Removing the Image
 
-Then there will be a black screen. If it's still black after 3-5 minutes, execute ```qm stop 100``` on the host machine, then start removing the image file.
+Restart when the installer reports completion. VMs created by OneClickVirt try the system disk first. Skip this section if the installed system boots.
 
-Remove the installed ISO file by manually clicking on the corresponding ```CD``` in the ```Hardware``` section of the ProxmoxVE web interface and selecting ```Remove```
+If the installation menu keeps returning, check the system disk, boot mode and boot order. Once installation is complete, shut down normally. Verify the VM and CD filename under **Hardware** in PVE, eject only the installer ISO, then start the same VM.
 
-![ar](images/ar.png)  
-
-Then execute ```qm start 100``` on the host machine again, and you should enter the Android system initialization interface
+![ar](images/ar.png)
 
 #### System Initialization
 
@@ -176,13 +174,15 @@ Click to cancel screen protection, confirm to skip again
 
 ![33](images/a33.png)  
 
-After a period of black screen, the main screen application selection will appear. If this interface doesn't appear after waiting 3-5 minutes, restart the virtual machine as before, and it should display after entering VNC
+The first boot can leave the display blank for several minutes. Check the console, CPU and disk activity. Wait while the installer is still writing to disk.
 
 Select ```Quickstep```
 
 ![34](images/a34.png)
 
 #### Network Settings
+
+Skip this step if networking works. For managed IPv4 NAT, use the assigned address, prefix and gateway recorded in PVE’s `ipconfig0`. The screenshots show an example.
 
 After entering the desktop, you need to set up the network. Click the settings icon in the upper left corner
 
@@ -214,13 +214,13 @@ Advanced options appear, click to open hidden options
 
 Configure the network settings as shown
 
-IP address ```172.16.1.xxx``` (replace xxx with your desired IP, I used 100 because my vmid is 100 for convenience)
+Enter the assigned IPv4 address. If the field expects CIDR, append the prefix length, for example `/24`.
 
 Subnet mask ```24```
 
 Default gateway ```172.16.1.1```
 
-DNS ```8.8.8.8``` or ```144.144.144.144```
+Use a DNS resolver reachable from the node.
 
 Then click the save button
 
@@ -412,21 +412,21 @@ After some more time, you should enter the initial Android interface. You'll see
 
 The main screen application selection will appear. Select ```Quickstep```
 
-If this interface doesn't appear after waiting 3-5 minutes, restart the virtual machine, and it should display after entering VNC
+The first boot can leave the display blank for several minutes. Check the console, CPU and disk activity. Wait while the installer is still writing to disk.
 
 ![37](images/b37.png)  
 
 #### Removing the Image
 
-After the Android interface appears, execute ```qm stop 100``` on the host machine, then start removing the image file.
+Restart when the installer reports completion. VMs created by OneClickVirt try the system disk first. Skip this section if the installed system boots.
 
-Remove the installed ISO file by manually clicking on the corresponding ```CD``` in the ```Hardware``` section of the ProxmoxVE web interface and selecting ```Remove```
+If the installation menu keeps returning, check the system disk, boot mode and boot order. Once installation is complete, shut down normally. Verify the VM and CD filename under **Hardware** in PVE, eject only the installer ISO, then start the same VM.
 
-![br](images/br.png)  
-
-Then execute ```qm start 100``` on the host machine again, and you should enter the system's initial interface.
+![br](images/br.png)
 
 #### Network Settings
+
+Skip this step if networking works. For managed IPv4 NAT, use the assigned address, prefix and gateway recorded in PVE’s `ipconfig0`. The screenshots show an example.
 
 After entering the desktop, you need to set up the network. Hold the left mouse button in the indicated position and swipe up
 
@@ -440,7 +440,7 @@ Click to open ```IP Assignment```, select ```Static``` type, click the OK button
 
 ![40](images/b40.png)  
 
-Click to open ```IP Address```, enter ```172.16.1.xxx/24``` (I used 100 for xxx because my virtual machine VMID is 100 for easy identification), click the OK button to confirm
+Enter the assigned IPv4 address. If the field expects CIDR, append the prefix length, for example `/24`.
 
 ![41](images/b41.png)  
 

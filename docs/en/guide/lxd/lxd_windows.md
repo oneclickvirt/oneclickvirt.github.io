@@ -105,7 +105,7 @@ Once the spinning stops, you'll enter the normal Windows VM installation process
 
 ![](images/win3.jpg)
 
-If the disk is not selectable at this step, follow the yellow hint in the lower-left corner and set the disk from offline to online, then confirm. The disk will become selectable afterward.
+Verify the size and purpose of the new system disk. Use the yellow prompt in the lower left to bring it online only if Windows reports it offline. Otherwise select the disk directly.
 
 ![](images/wintj.jpg)
 
@@ -119,7 +119,7 @@ After installation, the VM may reboot several times while network setup is final
 
 ![](images/win7.jpg)
 
-After setting up the user to enter the system login page, execute the following command to shut down/exit Windows, then remove the ISO device to ensure that the next boot is from the hard disk, and then start the virtual machine again.
+If a VM created by OneClickVirt boots into Windows from disk, go straight to the network check. The commands below apply only to the standalone example with ISO boot priority. Confirm that setup is complete and verify the VM name `winvm` and DVD device `install` first.
 
 ```shell
 lxc stop winvm

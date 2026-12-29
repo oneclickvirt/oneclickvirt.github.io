@@ -16,6 +16,10 @@ outline: deep
 
 ## 前置环境设置
 
+::: warning 仅供独立部署时评估
+使用 OneClickVirt 的虚拟显卡时可跳过此脚本，直接进入[引导和安装](#panel-macos)。脚本会修改整台宿主机的启动参数和驱动，并安排重启。只有在明确需要直通、核对设备归属并安排好停机窗口后，才考虑执行。
+:::
+
 - 自动识别 CPU 类型（AMD 或 Intel），并根据类型设置嵌套虚拟化参数。  
 - 修改 GRUB 启动参数，启用 IOMMU 和禁用默认 framebuffer。  
 - 添加 VFIO 模块支持，便于直通硬件设备。  
@@ -151,7 +155,7 @@ curl -L https://cdn.spiritlhl.net/https://raw.githubusercontent.com/oneclickvirt
 
 ## macOS系统引导和安装 {#panel-macos}
 
-前面的流程走完后，面板端可以看到一个灰色的虚拟机待启动
+面板任务显示**安装环境已启动**后，直接打开实例控制台。只有独立创建且仍处于关机状态的虚拟机需要按下图启动。
 
 ![mac0](images/mac0.png)
 
@@ -219,7 +223,7 @@ curl -L https://cdn.spiritlhl.net/https://raw.githubusercontent.com/oneclickvirt
 
 ## 网络配置
 
-由于是离线环境进行的系统安装，所以这块需要手动配置静态网络连接宿主机的网桥
+先检查网页能否打开。需要配置静态地址时，在 PVE 虚拟机配置中核对托管 IPv4 NAT 的 `ipconfig0` 地址和网关，或向管理员确认分配值。以下截图使用示例网段。
 
 右上角点击WIFI按钮，关闭WIFI后，点击```Network Preferences ...```
 
@@ -233,7 +237,7 @@ curl -L https://cdn.spiritlhl.net/https://raw.githubusercontent.com/oneclickvirt
 
 Configure IPV4: ```Manually```
 
-IPV4 Address: ```172.16.1.xxx```(xxx换成你想绑定的ip，我的vmid是100，为了方便写了100)
+**IPv4 地址**填写分配给这台实例的地址，不能用 VMID 推算。
 
 Subnet Mask: ```255.255.255.0```
 
@@ -259,10 +263,6 @@ Router: ```172.16.1.1```
 
 ## 卸载iso镜像
 
-在ProxmoxVE的web端手动在```Hardware[硬件]```中点击对应的```CD```选择```Remove[删除]```然后再重启虚拟机，这样就能直接使用了
+**保留 OpenCore。** 在面板创建的虚拟机中，`sata1` 上的 OpenCore 负责引导系统。安装完成后，先在 OpenCore 中选择已安装的系统卷，确认能进入桌面。以后能正常启动就无需调整光驱。
 
-![wk](images/wk7.png)
-
-Macos系统就是卸载```opencore.iso```和```xxxx(安装使用的系统镜像).iso```，类似上面示例图片的Windows系统卸载win镜像和virtio镜像一样。
-
-
+若每次都回到安装器，先核对启动卷和启动顺序。确需卸载安装介质时，正常关机，在 PVE 的 **硬件** 中核对 `sata2`。若显示为光驱，可弹出安装 ISO。若显示为磁盘，保留它，避免按光驱教程删除磁盘。保留 `sata0` 系统盘和 `sata1` 引导盘。独立部署的设备编号可能不同。

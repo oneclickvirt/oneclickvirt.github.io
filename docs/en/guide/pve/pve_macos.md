@@ -16,6 +16,10 @@ You can set up a macOS VM only when environment checks confirm nested KVM suppor
 
 ## Setting Up the Prerequisites
 
+::: warning Standalone hosts only
+When using OneClickVirt with virtual graphics, skip this script and go to [boot and installation](#panel-macos). The script changes host boot parameters and drivers and schedules a reboot. Consider it only if you need passthrough, have checked device ownership and have arranged downtime.
+:::
+
 - Automatically identify CPU type (AMD or Intel) and set nested virtualization parameters according to the type.
 - Modify GRUB boot parameters to enable IOMMU and disable default framebuffer.
 - Add VFIO module support for hardware device passthrough.
@@ -127,7 +131,7 @@ Note that VMID can only use numbers from 100 to 256, other numbers are not avail
 
 ## macOS System Boot and Installation {#panel-macos}
 
-After completing the previous steps, you can see a gray virtual machine waiting to be started in the panel.
+Once OneClickVirt reports **Installer started**, open the instance console. The start button below is for a manually created VM that is still powered off.
 
 ![mac0](images/mac0.png)
 
@@ -195,7 +199,7 @@ After that, you will continue clicking `continue` until the system installation 
 
 ## Network Configuration
 
-Since the system installation was performed in an offline environment, you need to manually configure a static network connection to the host's bridge.
+Check connectivity first. For a static address, check the assigned IP and gateway in the PVE VM configuration (`ipconfig0` for managed IPv4 NAT) or ask the administrator. The screenshots use an example subnet.
 
 Click the WIFI button in the upper right corner, turn off WIFI, and then click `Network Preferences ...`
 
@@ -209,7 +213,7 @@ Fill in the static network configuration in the `TCP/IP` tab.
 
 Configure IPv4: `Manually`
 
-IPv4 Address: `172.16.1.xxx` (replace xxx with the IP you want to bind, my vmid is 100, so I wrote 100 for convenience)
+Enter the IPv4 address assigned to this instance. The VMID does not determine it.
 
 Subnet Mask: `255.255.255.0`
 
@@ -233,10 +237,6 @@ Now, opening the default browser and visiting any website will allow you to acce
 
 ## Remove ISO
 
-In Proxmox VE, open the VM ```Hardware``` tab, select the corresponding ```CD``` device, click ```Remove```, then restart the VM.
+**Keep OpenCore attached.** In a VM created by OneClickVirt, OpenCore on `sata1` boots macOS. Select the installed system volume in OpenCore and verify that the desktop loads. If the VM boots normally, leave the drives as they are.
 
-![wk](images/wk7.png)
-
-For macOS VMs, remove ```opencore.iso``` and ```<installation-image>.iso```, similar to how Windows examples remove installer/driver ISO devices.
-
-
+If you repeatedly return to the installer, check the startup volume and boot order first. To eject the installation media, shut down normally, verify the filename under **Hardware** in PVE, and eject only the installation image on `sata2`. Keep both the system disk on `sata0` and the boot disk on `sata1`. Device numbers can differ on manually configured VMs.

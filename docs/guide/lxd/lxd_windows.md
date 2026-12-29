@@ -109,7 +109,7 @@ echo "SPICE HTML5 console on http://${SERVER_IP}:6080/spice_auto.html"
 
 ![](images/win3.jpg)
 
-这里硬盘不可选中，选择在左下角查看黄色的提示，然后按照提示将脱机的硬盘联机点确认按钮，就可以选中硬盘了。
+先按容量和用途核对新建系统盘。只有提示该盘脱机时，才在左下角打开提示并选择联机。已联机的磁盘可以直接选中。
 
 ![](images/wintj.jpg)
 
@@ -123,7 +123,7 @@ echo "SPICE HTML5 console on http://${SERVER_IP}:6080/spice_auto.html"
 
 ![](images/win7.jpg)
 
-设置完用户进入系统登录页面后，执行下述命令关闭/退出Windows，然后移除 ISO 设备，保证下次从硬盘启动，然后再次启动虚拟机
+面板创建的实例如果已经从系统盘进入 Windows，直接检查网络即可。下面的命令只适用于手动创建且仍优先从 ISO 启动的示例。确认安装完成后，先核对实例名 `winvm` 和光驱名 `install`。
 
 ```shell
 lxc stop winvm

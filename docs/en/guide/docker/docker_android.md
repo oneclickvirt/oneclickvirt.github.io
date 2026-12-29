@@ -11,6 +11,8 @@ Android runs on a server with [Docker](./docker_install) installed. Your browser
 Choose a ReDroid or Docker-Android image. The controller sets up isolated Binder devices and a viewer for ReDroid or checks KVM and starts noVNC for the emulator. After two successful checks of the viewer, boot signal and foreground window, open **Web Console**. The commands below are for standalone deployments.
 
 For slower emulators, adjust the image’s **guest boot timeout** in seconds. The default is 1,800 seconds. The built-in `emulator_9.0` image starts with 3,600 seconds for data encryption and app optimization. Entering `0` restores the provider default. The controller sets the interval of the image’s built-in startup checks and independently checks the launcher and noVNC until the deadline.
+
+If noVNC responds but the only local emulator in the container stays `offline`, the controller retries the ADB connection up to twice within the same timeout. You can leave the task running. The desktop and viewer must still pass two consecutive checks.
 :::
 
 ::: details How do I check that the Android desktop responds?

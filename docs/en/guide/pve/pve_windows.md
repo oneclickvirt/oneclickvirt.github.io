@@ -88,11 +88,11 @@ In the `Confirm` window, click `Finish`.
 ![finish](images/finish.png)
 
 ### 3. Graphical Installation Configuration {#panel-windows}
-Click on the template you've set up on the left, click `Start` in the upper right corner to start the virtual machine, then click `Console` to enter the `VNC` interface and wait for the operating system to boot.
+Open the instance console if OneClickVirt has already started the VM. If **Press any key to boot from CD or DVD** appears on the first boot, press Enter once. Let subsequent restarts proceed from the system disk. The **Start** button below is for a standalone VM that is powered off.
 
 ![console](images/start.png)
 
-In the VNC, click `Next`, then `Install now`, then `I don't have a product key`, check `Accept license`, click `Next`, and then select `Custom installation`.
+Choose your language and select **Install now**. Choose the edition and key for your license, review the terms and decide whether to accept them. Select **Custom installation** for a new empty disk.
 
 ![win0](images/gic1.png)
 ![win1](images/gic2.png)
@@ -100,7 +100,7 @@ In the VNC, click `Next`, then `Install now`, then `I don't have a product key`,
 ![win3](images/gic4.png)
 ![win4](images/gic5.png)
 
-If the image comes with VirtIO drivers, you should be able to see the available system storage disk and its size. Select it and click `Next`.
+The panel uses a SATA system disk. Verify the size and purpose, select the unallocated space on the new empty disk and click **Next**. If the disk is missing, check its controller and drivers first.
 
 ![win5](images/gic6.png)
 ![win6](images/gic7.png)
@@ -148,11 +148,13 @@ Click `OK` and `Yes` for any other dialog boxes, and your virtual machine will n
 
 ### 5. Unmounting the CD Drive
 
-In Proxmox VE, open the VM ```Hardware``` tab, select the corresponding ```CD``` device, click ```Remove```, then restart the VM.
+Skip this step when the VM boots from its system disk. If a standalone VM keeps entering Setup, confirm that Windows has finished installing. Check the CD filename under **Hardware** and eject only the installation ISO.
 
 ![wk](images/wk7.png)
 
 ## Using ISO Images without VirtIO for VM Installation
+
+OneClickVirt uses a SATA disk and an E1000 network adapter with stock media. If Setup sees the target disk and networking works, skip the manual VirtIO steps below.
 
 ### 1. Download Images
 
@@ -238,7 +240,7 @@ For subsequent network settings, refer to the network initialization tutorial me
 
 ### 5. Unmounting the CD Drive
 
-In the ProxmoxVE web interface, manually click on the corresponding `CD` in the `Hardware` section, select `Remove`, and then restart the virtual machine. This way, you can use it directly:
+Skip this step when the VM boots from its system disk. If a standalone VM keeps entering Setup, confirm that Windows has finished installing. Check the CD filename under **Hardware** and eject only the installation ISO.
 
 ![wk](images/wk7.png)
 
