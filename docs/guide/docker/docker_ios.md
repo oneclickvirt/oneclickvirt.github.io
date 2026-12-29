@@ -11,6 +11,16 @@ description: 在 ARM64 Linux 或 Apple 芯片 Mac 上用 Docker 部署 iDroid，
 iDroid 仍在开发中，部分应用和系统服务可能无法正常使用。镜像不含 Apple 固件。首次启动会从 Apple 服务器下载固件，请先确认你的用途符合 Apple 的许可条款。
 :::
 
+::: tip 通过 OneClickVirt 面板创建
+选择 iDroid 镜像后，主控核对原生 ARM64、Linux 5.13 及以上版本、内存和容器权限，并在固件下载前检查实际数据卷是否有 40 GiB 可用空间。查看器连续两次返回可解码画面后，打开实例的**网页控制台**。首次成功后主控会尝试启用随 Docker 自动恢复，手动停机的实例保持停止。以下命令仅用于独立部署。
+:::
+
+::: details 如何检查 iDroid 的点击和滑动？
+主屏幕出现后，拖动切换页面，打开一个应用，再用查看器下方的 **Home Swipe** 返回。已启动的设备熄屏时，可以点 **Wake / Power** 唤醒。在首次下载和初始化固件期间请等待，无需重复创建实例。
+
+![iDroid 主屏幕以及下方的 Home Swipe 和 Wake / Power 按钮](./images/idroid-home.webp)
+:::
+
 ## 检查 Docker 环境
 
 - **Linux 服务器**需要原生 ARM64（`aarch64`）处理器和 5.13 或更高版本的内核。尚未安装 Docker 可参考 [Docker 主体安装](./docker_install)。`--platform linux/arm64` 只负责选择镜像架构，无法让普通 x86_64 VPS 满足运行条件。
@@ -22,10 +32,6 @@ iDroid 仍在开发中，部分应用和系统服务可能无法正常使用。�
 ```shell
 docker info | grep -E 'Architecture:|Kernel Version:|Total Memory:'
 ```
-
-::: tip 通过 OneClickVirt 面板创建
-选择 iDroid 镜像后，主控核对原生 ARM64、Linux 5.13 及以上版本、内存和容器权限，并在固件下载前检查实际数据卷是否有 40 GiB 可用空间。查看器连续两次返回可解码画面后，打开实例的**网页控制台**。首次成功后主控会尝试启用随 Docker 自动恢复，手动停机的实例保持停止。以下命令仅用于独立部署。
-:::
 
 ## 启动 iDroid
 

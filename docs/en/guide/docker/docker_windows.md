@@ -8,6 +8,12 @@ outline: deep
 Choose a `dockurr/windows` image. The controller sets up persistent storage, passes the VM resource settings and checks the local viewer. Open **Web Console** to follow progress. Windows may still be installing. Skip the standalone commands below and keep the viewer port private.
 :::
 
+::: details What should I do while Windows copies files?
+When **Copying Windows files** appears, let Setup finish and restart. Leave the instance, ISO and host cgroup settings alone. Confirm the edition, license and account only when prompted. The Vagrant section below applies to standalone WDS images.
+
+![Windows Setup copying files](../../../guide/docker/images/windows-setup.webp)
+:::
+
 ## One-Click Deployment (Using Vagrant)
 
 - Shares all resources of the host machine; based on Docker, so it only occupies the size of the system, suitable for multiple instances.

@@ -11,6 +11,16 @@ description: Deploy iDroid with Docker on ARM64 Linux or an Apple silicon Mac an
 iDroid is under development. Some apps and system services may not work. The image contains no Apple firmware. On first launch it downloads firmware from Apple, so check that your use complies with Apple's license terms before you start.
 :::
 
+::: tip Using OneClickVirt
+Select an iDroid image. The controller checks native ARM64, Linux 5.13 or newer, memory and container permissions. It checks the actual volume for 40 GiB free before firmware download. Open **Web Console** after two decodable frames. After first boot the controller requests automatic recovery on Docker restart. Explicitly stopped instances stay stopped. The commands below are for standalone deployments.
+:::
+
+::: details How do I test taps and swipes in iDroid?
+Drag across the Home Screen, open an app, then use **Home Swipe** below the viewer to return. Use **Wake / Power** if the display has gone to sleep after startup. Allow the first firmware download and initialization to finish without recreating the instance.
+
+![iDroid Home Screen with Home Swipe and Wake / Power below it](../../../guide/docker/images/idroid-home.webp)
+:::
+
 ## Check the Docker host
 
 - **Linux servers** need a native ARM64 (`aarch64`) processor and Linux 5.13 or newer. See the [Docker installation guide](./docker_install) if needed. The `--platform linux/arm64` flag selects the image architecture. An ordinary x86_64 VPS still lacks the required CPU.
@@ -22,10 +32,6 @@ Run this on the deployment host to check the architecture, kernel, and memory av
 ```shell
 docker info | grep -E 'Architecture:|Kernel Version:|Total Memory:'
 ```
-
-::: tip Using OneClickVirt
-Select an iDroid image. The controller checks native ARM64, Linux 5.13 or newer, memory and container permissions. It checks the actual volume for 40 GiB free before firmware download. Open **Web Console** after two decodable frames. After first boot the controller requests automatic recovery on Docker restart. Explicitly stopped instances stay stopped. The commands below are for standalone deployments.
-:::
 
 ## Start iDroid
 

@@ -7,16 +7,24 @@ description: Choose ReDroid with ws-scrcpy or Docker-Android with noVNC based on
 
 Android runs on a server with [Docker](./docker_install) installed. Your browser displays the screen and sends mouse, keyboard, and touch input. Choose one setup based on the host.
 
+::: tip Using OneClickVirt
+Choose a ReDroid or Docker-Android image. The controller sets up isolated Binder devices and a viewer for ReDroid or checks KVM and starts noVNC for the emulator. After two successful checks of the viewer, boot signal and foreground window, open **Web Console**. The commands below are for standalone deployments.
+:::
+
+::: details How do I check that the Android desktop responds?
+On the ReDroid screen below, open **Gallery**, then select the round Home button at the bottom. This works even with an empty gallery. On other versions, try opening Settings and returning home. If only the noVNC background or boot animation appears, wait for Android to start. There is no need to install a second viewer.
+
+![ReDroid home screen with Gallery and the bottom navigation bar](../../../guide/docker/images/redroid-home.webp)
+:::
+
+## Standalone deployment options
+
 | Host | Deployment | Browser access |
 | --- | --- | --- |
 | x86_64 or ARM64 Linux with Android Binder support, no KVM required | [ReDroid container + ws-scrcpy](#one-click-deployment) | Nginx sign-in page on port `80` by default |
 | x86_64 Ubuntu with access to `/dev/kvm` | [Docker-Android emulator + noVNC](#docker-android) | Local port `6080` |
 
 For iOS, see the [iDroid deployment guide](./docker_ios).
-
-::: tip Using OneClickVirt
-Choose a ReDroid or Docker-Android image. The controller sets up isolated Binder devices and a viewer for ReDroid or checks KVM and starts noVNC for the emulator. After two successful checks of the viewer, boot signal and foreground window, open **Web Console**. The commands below are for standalone deployments.
-:::
 
 ## Deploy ReDroid with the one-click script {#one-click-deployment}
 

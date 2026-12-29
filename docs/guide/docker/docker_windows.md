@@ -8,6 +8,12 @@ outline: deep
 选用 `dockurr/windows` 镜像后，主控会准备持久卷、按实例资源设置虚拟机并检查本机网页入口。打开实例的**网页控制台**查看安装进度。页面可访问时，Windows 可能还在安装。无需重复执行下方独立部署命令或公开查看器端口。
 :::
 
+::: details Windows 正在复制文件，还需要做什么？
+看到 **Copying Windows files** 时，请等待安装程序复制文件和重启。此时无需重建实例、重新挂载 ISO，也无需修改宿主机的 cgroup。仅在安装器明确提示时确认版本、许可和账户。下方 Vagrant 步骤只适用于独立部署的 WDS 镜像。
+
+![Windows 安装程序正在复制文件](./images/windows-setup.webp)
+:::
+
 ## 一键开设(通过vagrant)
 
 - 共享宿主机所有资源(CPU、内存、硬盘)，基于docker所以只占用系统的大小，适合多开

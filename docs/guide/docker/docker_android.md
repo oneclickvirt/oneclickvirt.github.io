@@ -7,16 +7,24 @@ description: 根据服务器的架构、Binder 和 KVM 支持情况，选择 ReD
 
 Android 在安装了 [Docker](./docker_install) 的服务器上运行。浏览器负责显示画面和传递键鼠、触控操作。先检查宿主机条件，再选一种方案。
 
+::: tip 通过 OneClickVirt 面板创建
+按需要选择 ReDroid 或 Docker-Android 镜像。前者自动准备隔离的 Binder 设备和查看器，后者检查 KVM 并启动 noVNC。主控连续两次确认网页、安卓启动信号和前台窗口可用后，打开实例的**网页控制台**即可。以下命令仅用于独立部署。
+:::
+
+::: details 如何确认安卓桌面可以操作？
+以图中的 ReDroid 为例，点击 **Gallery**，再点底部圆形主页键返回。图库为空也能完成这个检查。其他版本可以打开设置再返回。若只看到 noVNC 背景或启动动画，继续等待客体启动，无需另装查看器。
+
+![ReDroid 桌面上的图库图标及底部导航键](./images/redroid-home.webp)
+:::
+
+## 独立部署方式
+
 | 宿主机条件 | 部署方案 | 浏览器入口 |
 | --- | --- | --- |
 | x86_64 或 ARM64 Linux，内核支持 Android Binder，无需 KVM | [ReDroid 容器 + ws-scrcpy](#一键开设) | Nginx 登录页，默认端口 `80` |
 | x86_64 Ubuntu，可使用 `/dev/kvm` | [Docker-Android 模拟器 + noVNC](#docker-android) | 本机端口 `6080` |
 
 如果需要在浏览器中体验 iOS，请参阅 [iDroid 部署指南](./docker_ios)。
-
-::: tip 通过 OneClickVirt 面板创建
-按需要选择 ReDroid 或 Docker-Android 镜像。前者自动准备隔离的 Binder 设备和查看器，后者检查 KVM 并启动 noVNC。主控连续两次确认网页、安卓启动信号和前台窗口可用后，打开实例的**网页控制台**即可。以下命令仅用于独立部署。
-:::
 
 ## 一键开设 ReDroid 容器 {#一键开设}
 
