@@ -23,6 +23,15 @@ Run this on the deployment host to check the architecture, kernel, and memory av
 docker info | grep -E 'Architecture:|Kernel Version:|Total Memory:'
 ```
 
+For a read-only check against OneClickVirt requirements, run the following on the Docker host with Python 3.8 or newer. It does not pull images, create containers or change host settings.
+
+```shell
+curl -fSL https://www.spiritlhl.net/scripts/check-mobile-viewer.py -o check-mobile-viewer.py
+python3 check-mobile-viewer.py --preflight ios
+```
+
+For iDroid the script checks ARM64, Linux 5.13 or newer and at least 8 GiB of Docker memory. Confirm that the host is native ARM64 and allows `seccomp=unconfined` separately. It also checks for 40 GiB free in the default Docker volume directory. If the directory is inaccessible or inside a separate VM, check the storage there. Exit code 1 means that a requirement failed or could not be verified.
+
 ## Start iDroid
 
 The upstream command requires `seccomp=unconfined`, which disables Docker's default system call filter for this container. Use an isolated test environment. Keep the viewer bound to the host's loopback address as shown below and off the public internet.

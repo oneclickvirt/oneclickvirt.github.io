@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Check a local Docker-Android or iDroid deployment without changing its configuration."""
+"""Check the local Docker host or a running Docker-Android or iDroid viewer."""
 import argparse
 import http.client
 import json
 import os
+import platform
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -33,6 +35,74 @@ def require_local_engine():
         endpoint = docker("context", "inspect", "-f", "{{.Endpoints.docker.Host}}")
     if not endpoint.startswith(("unix://", "npipe://")):
         raise ValueError("Run this check on the Docker host using its local Docker context")
+
+
+def kvm_version():
+    # KVM_GET_API_VERSION does not create a virtual machine.
+    import fcntl
+    fd = os.open("/dev/kvm", os.O_RDWR | os.O_NOFOLLOW)
+    try:
+        return fcntl.ioctl(fd, 0xAE00)
+    finally:
+        os.close(fd)
+
+
+def preflight(target):
+    """Check OneClickVirt sizing without pulling or running any image."""
+    fields = ("{{.OSType}} {{.Architecture}} {{.KernelVersion}} "
+              "{{.NCPU}} {{.MemTotal}} {{.DockerRootDir}}")
+    system, arch, kernel, cores, memory, root = docker("info", "--format", fields).split(" ", 5)
+    android = target == "android"
+    min_ram, min_disk = (12, 16) if android else (8, 40)
+    gib = 1 << 30
+    print(f"Docker engine {system}/{arch}, kernel {kernel}, {cores} CPUs, {int(memory)/gib:.2f} GiB RAM")
+    problems = []
+    if system != "linux":
+        problems.append("Use a Linux Docker engine")
+    if int(memory) < min_ram * gib:
+        problems.append(f"OneClickVirt requires at least {min_ram} GiB of Docker memory")
+    # The CLI can be on macOS or Windows with the daemon in a Linux VM.
+    # Never measure free space or KVM on the wrong side of that boundary.
+    local_linux = (platform.system() == "Linux" and platform.release() == kernel
+                   and platform.machine() == arch)
+    if android:
+        if arch not in ("x86_64", "amd64"):
+            problems.append("Docker-Android needs an x86_64 engine")
+        if int(cores) < 8:
+            problems.append("OneClickVirt requires at least 8 CPUs for the emulator")
+        if not local_linux:
+            problems.append("Run on the Linux engine host to check /dev/kvm")
+        else:
+            try:
+                if kvm_version() != 12:
+                    problems.append("Unexpected KVM API version")
+            except OSError:
+                problems.append("Cannot open and query /dev/kvm read-write. Check permissions and nested virtualization")
+        print("The container will also need access to /dev/kvm")
+    else:
+        if arch not in ("aarch64", "arm64"):
+            problems.append("iDroid needs a native ARM64 engine")
+        version = re.match(r"^(\d+)\.(\d+)(?:[.\-+]|$)", kernel)
+        if not version or tuple(map(int, version.groups())) < (5, 13):
+            problems.append("iDroid needs Linux 5.13 or newer")
+        print("Confirm native ARM64 and permission to use seccomp=unconfined before starting iDroid")
+    free = None
+    if local_linux and os.path.isabs(root):
+        try:
+            free = shutil.disk_usage(os.path.join(root, "volumes")).free
+        except OSError:
+            pass
+    if free is None:
+        problems.append(f"Cannot verify Docker volume space here. Check for at least {min_disk} GiB on the engine")
+    else:
+        print(f"Default Docker volume storage has {free/gib:.2f} GiB free")
+        if free < min_disk * gib:
+            problems.append(f"Free at least {min_disk} GiB for the data volume")
+    for problem in problems:
+        print(problem, file=sys.stderr)
+    if not problems:
+        print("Static host checks passed. Check the running viewer separately after deployment.")
+    return int(bool(problems))
 
 
 def binding(name):
@@ -99,13 +169,19 @@ def check(name):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("container", help="local container name or ID")
+    parser.add_argument("container", nargs="?", help="local container name or ID")
+    parser.add_argument("--preflight", choices=("android", "ios"), help="check the host before deployment")
     parser.add_argument("--wait", type=int, default=0, metavar="SECONDS", help="retry for up to this many seconds")
     args = parser.parse_args()
-    if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", args.container) or not 0 <= args.wait <= 172800:
+    if args.preflight and (args.container or args.wait):
+        parser.error("--preflight does not take a container or a wait time")
+    if not args.preflight and (not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", args.container or "")
+                               or not 0 <= args.wait <= 172800):
         parser.error("Specify a valid container name and a wait between 0 and 172800 seconds")
     try:
         require_local_engine()
+        if args.preflight:
+            return preflight(args.preflight)
     except (ValueError, Pending) as exc:
         print(exc, file=sys.stderr)
         return 2

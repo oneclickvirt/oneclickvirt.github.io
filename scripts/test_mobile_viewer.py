@@ -2,6 +2,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -17,6 +18,48 @@ def container(host="127.0.0.1", port=18080, state="running", android=False):
 
 
 class TestViewer(unittest.TestCase):
+    def host(self, target="android", arch="x86_64", kernel="6.8.0-cloud", cpus=8,
+             ram=12, space=40, api=12, system="Linux"):
+        info = f"linux {arch} {kernel} {cpus} {ram << 30} /data/docker storage"
+        with patch.object(viewer, "docker", return_value=info) as docker, \
+                patch.object(viewer.platform, "system", return_value=system), \
+                patch.object(viewer.platform, "machine", return_value=arch), \
+                patch.object(viewer.platform, "release", return_value=kernel), \
+                patch.object(viewer, "kvm_version", return_value=api) as kvm, \
+                patch.object(viewer.shutil, "disk_usage", return_value=SimpleNamespace(free=space << 30)) as usage, \
+                patch("builtins.print"):
+            result = viewer.preflight(target)
+            docker.assert_called_once()
+            self.assertEqual(docker.call_args.args[0], "info")
+            if system != "Linux":
+                usage.assert_not_called()
+                kvm.assert_not_called()
+            if target == "ios":
+                kvm.assert_not_called()
+            return result
+
+    def test_android_preflight(self):
+        self.assertEqual(self.host(space=16), 0)
+        for args in [{"api": 0}, {"arch": "aarch64"}, {"cpus": 7}, {"ram": 11}, {"space": 15}]:
+            with self.subTest(args=args):
+                self.assertEqual(self.host(**args), 1)
+
+    def test_ios_preflight(self):
+        args = dict(target="ios", arch="aarch64", ram=8, kernel="5.13.0-rc1")
+        self.assertEqual(self.host(**args), 0)
+        for changes in [{"arch": "x86_64"}, {"kernel": "5.9"}, {"kernel": "unknown"},
+                        {"ram": 7}, {"space": 39}, {"system": "Darwin"}]:
+            with self.subTest(changes=changes):
+                self.assertEqual(self.host(**{**args, **changes}), 1)
+
+    def test_invalid_preflight_does_not_inspect_containers(self):
+        with patch.object(viewer.sys, "argv", ["check", "--preflight", "ios", "container"]), \
+                patch.object(viewer, "docker") as docker, patch.object(viewer.sys, "stderr"):
+            with self.assertRaises(SystemExit) as error:
+                viewer.main()
+            self.assertEqual(error.exception.code, 2)
+            docker.assert_not_called()
+
     def test_idroid_requires_a_frame(self):
         for status in [b"{}", b"invalid", b'{"connected":true,"frames":0}',
                        b'{"connected":false,"frames":1}', b'{"connected":true,"power":false,"frames":1}']:

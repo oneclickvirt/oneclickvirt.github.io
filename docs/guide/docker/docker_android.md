@@ -76,6 +76,15 @@ ls -l /dev/kvm
 
 架构应为 `x86_64`，且 Docker 必须能访问 `/dev/kvm`。如果服务器本身是虚拟机，请确认服务商已开放嵌套虚拟化。缺少 KVM 时可检查是否满足上面的 ReDroid 条件。
 
+如需按 OneClickVirt 的配置要求做只读预检，可在 Docker 宿主机上用 Python 3.8 或更新版本执行以下命令。脚本不会拉取镜像、创建容器或修改宿主机设置。
+
+```shell
+curl -fSL https://www.spiritlhl.net/scripts/check-mobile-viewer.py -o check-mobile-viewer.py
+python3 check-mobile-viewer.py --preflight android
+```
+
+脚本核对 x86_64、至少 8 核 CPU、12 GiB 的 Docker 内存，并以当前用户身份查询 KVM 接口。仍需确认容器内也能访问该设备。脚本还会检查 Docker 默认卷目录是否有 16 GiB 可用空间。目录不可读或位于独立虚拟机时，请在对应环境核实。退出码 1 表示有条件不满足或无法确认。
+
 ### 启动与连接
 
 ```shell

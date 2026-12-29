@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify public discovery files survived the Pages action's actual archive step."""
+"""Verify discovery files and downloadable scripts in the Pages archive."""
 from pathlib import Path
 import sys
 import tarfile
@@ -11,6 +11,9 @@ def verify(archive_path, public_dir):
                 for path in (public_dir / ".well-known").rglob("*") if path.is_file()}
     if not expected:
         raise ValueError("No discovery files were found in the source")
+    for script in (public_dir / "scripts").rglob("*"):
+        if script.is_file() and script.suffix in {".py", ".sh"}:
+            expected[script.relative_to(public_dir).as_posix()] = script.read_bytes()
     expected[".nojekyll"] = b""
     with tarfile.open(archive_path, "r:*") as archive:
         entries = {}
@@ -22,10 +25,10 @@ def verify(archive_path, public_dir):
                 entries[name] = archive.extractfile(member).read()
     for name, content in expected.items():
         if name not in entries:
-            raise ValueError("Pages artifact is missing " + name + "; enable include-hidden-files")
+            raise ValueError("Pages artifact is missing " + name)
         if entries[name] != content:
             raise ValueError("Pages artifact content differs from source: " + name)
-    print("Pages artifact preserves all " + str(len(expected)) + " discovery files and markers")
+    print("Pages artifact preserves all " + str(len(expected)) + " discovery files, scripts and markers")
 
 
 if __name__ == "__main__":

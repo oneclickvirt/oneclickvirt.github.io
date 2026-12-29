@@ -70,6 +70,15 @@ ls -l /dev/kvm
 
 The architecture should be `x86_64`, and Docker needs access to `/dev/kvm`. If the host is a VM, check that your provider enables nested virtualization. If KVM is unavailable, check the ReDroid requirements above.
 
+For a read-only check against OneClickVirt requirements, run the following on the Docker host with Python 3.8 or newer. It does not pull images, create containers or change host settings.
+
+```shell
+curl -fSL https://www.spiritlhl.net/scripts/check-mobile-viewer.py -o check-mobile-viewer.py
+python3 check-mobile-viewer.py --preflight android
+```
+
+For Docker-Android the script checks x86_64, 8 CPUs, 12 GiB of Docker memory and the KVM API. It checks access as the current user. Confirm device access inside the container separately. It also checks for 16 GiB free in the default Docker volume directory. If the directory is inaccessible or inside a separate VM, check the storage there. Exit code 1 means that a requirement failed or could not be verified.
+
 ### Start and connect
 
 ```shell
