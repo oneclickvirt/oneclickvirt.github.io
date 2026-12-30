@@ -14,6 +14,7 @@ This applies to **BlissOS 16.9.7 FOSS Generic x86_64 (2024-10-11)**. On a PVE no
 - **New blank disk**. Select **Advanced options → Auto Install to specified harddisk**. Check that the prompt reads `Erase the target disk and install BlissOS? (y/n)`. On this copy only a single `y` or `Y` starts the installer. Enter or `n` returns to Live. Verify that you can erase the entire target disk before confirming. The installer selects Grub2 EFI. If you are unsure which ISO is mounted, use **Installation**, partition manually and select **Grub2 EFI Bootloader**.
 - **OTA updates** use extra disk space for a second system slot. The prepared installer reads the image size from file metadata and counts bytes only if that fails. Writing both slots can still take time. Wait for the installation success message before rebooting.
 - **Existing installation**. Avoid Auto Install. Keep the SATA disk first in the boot order. If the EFI loader is missing, the prepared DVD offers **Boot installed BlissOS 16.9.7** when it finds a standard non-OTA installation on the second GPT partition of the first disk. This entry loads the installed kernel and system files without writing to the EFI partition. Leave the DVD attached until you repair the bootloader and verify the disk boots on its own.
+- **First desktop launch**. If Android asks for a Home app, choose **Launcher3 → Just once**. Open Settings and return Home to check input. If System UI stops responding, try **Wait**. If the dialog or reboot keeps recurring, keep the disk and boot logs and check UEFI, graphics and hardware acceleration. The non-OTA recovery entry above cannot load an A/B installation.
 
 ![The final disk erase confirmation defaults to No](../../../guide/pve/images/ocv-bliss-confirm.webp)
 
@@ -34,6 +35,8 @@ Check which virtual disk you want to use. On nested KVM hosts, the controller ve
 **Wired networking for the standard 9.0-r2 ISO**
 
 On nested AMD64 nodes using controller-managed IPv4 NAT, the VESA entries keep the interface named `eth0` and limit the guest to one CPU to avoid hangs when Android brings additional cores online. Leave the `OCV_NET` CD attached through the first boot of a new installation. A blank data directory receives the reserved IPv4 address, gateway and DNS servers. Without the CD, the guest can still try DHCP. Later boots preserve existing settings. Compare the address with PVE’s `ipconfig0` before testing port forwarding. These entries require ADB authorization. Keep ADB port 5555 off the public internet.
+
+**Setup gets stuck at “Checking info” despite a working network.** Check the guest IP address, gateway, DNS and clock, then test name resolution and internet access. Google sign-in may still fail separately. If the wizard offers **Skip** or **Set up offline**, finish local setup and sign in later. Keep the partitions and ADB authorization intact.
 
 If an existing system only shows `wifi_eth`, try adding `VIRT_WIFI=0` to the GRUB entry for one boot. Check the DHCP lease if available or configure the reserved address manually. Leave the existing disk intact.
 
