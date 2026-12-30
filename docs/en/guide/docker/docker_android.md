@@ -10,6 +10,10 @@ Android runs on a server with [Docker](./docker_install) installed. Your browser
 ::: tip Using OneClickVirt
 Choose a ReDroid or Docker-Android image. The controller sets up isolated Binder devices and a viewer for ReDroid or checks KVM and starts noVNC for the emulator. After two successful checks of the viewer, boot signal and foreground window, open **Web Console**. The commands below are for standalone deployments.
 
+The bundled ReDroid viewer starts streaming services after Android finishes booting. The controller reads the display ID and resolution from scrcpy over WebSocket. If Android restarts its system service during startup, the controller checks the process identity and start time before attempting to reconnect a stale bundled server up to twice. It waits if the launcher or System UI crashed or stopped responding within the last 90 seconds. The page can load before video is ready. Keep ports 5555 and 8886 private. Custom viewers do not require the bundled streaming protocol.
+
+The guest boot limit defaults to 1,800 seconds for both ReDroid 16.0.0 tags and 180 seconds for other ReDroid tags. You can change it in **System Images**. Open Settings and return Home to check that the display updates and touch input works.
+
 The Docker-Android profile in the panel requires x86_64, working KVM, at least 8 vCPUs, 12 GiB of RAM and 16 GiB of disk space. For slower emulators, adjust the image’s **guest boot timeout** in seconds. The default is 1,800 seconds. The built-in `emulator_9.0` image starts with 3,600 seconds for data encryption and app optimization. Entering `0` restores the provider default. The controller sets the interval of the image’s built-in startup checks and independently checks the launcher and noVNC until the deadline.
 
 If noVNC responds but the only local emulator in the container stays `offline`, the controller retries the ADB connection up to twice within the same timeout. You can leave the task running. The desktop and viewer must still pass two consecutive checks.
@@ -63,7 +67,7 @@ curl -fsSL https://raw.githubusercontent.com/oneclickvirt/docker/main/scripts/cr
 ```
 
 1. Enter the **number** next to the desired Android image. Leave it blank for `8.1.0-latest`. The default web username is `onea`. Leave the password blank to generate a random one. For unattended setup, use `noninteractive=true` and set `ANDROID_WEB_PASSWORD` to supply a password.
-2. The viewer runs in Docker without a host Node.js installation or reboot. The default boot check waits up to 180 seconds for two consecutive Android and viewer checks. Nginx must then reject anonymous requests and accept valid credentials. On a slow host run `ANDROID_BOOT_TIMEOUT_SECONDS=600 bash create_android.sh`.
+2. The viewer runs in Docker without a host Node.js installation or reboot. The boot check waits up to 1,800 seconds for both ReDroid 16.0.0 tags and 180 seconds for other tags. Two consecutive checks must confirm Android startup, HTTP access and a valid display response. Nginx must then reject anonymous requests and accept valid credentials. On a slow host run `ANDROID_BOOT_TIMEOUT_SECONDS=600 bash create_android.sh`.
 3. To use a domain, point its A record to the server's IPv4 address before answering `yes` at the domain prompt. Leave the prompt blank to use the IP address. Open `http://SERVER_IPV4/` or `http://YOUR_DOMAIN/`, sign in with the credentials from the next step, and select **H264 Converter** in the device list.
 4. To retrieve the credentials, run `cat /root/android_info` on the server. Keep this file private as it contains the password in plain text.
 

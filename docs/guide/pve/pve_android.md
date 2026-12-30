@@ -8,6 +8,17 @@ outline: deep
 主控按镜像准备 SATA 系统盘、网卡、显卡和固件。Android-x86 默认使用 VMware 兼容显卡，部分嵌套环境可用 VESA 兼容菜单。BlissOS 使用 Q35、UEFI 和 VirtIO，只有无头渲染探测通过才启用 VirGL。空盘会回退到 ISO，安装后优先从系统盘引导。请对照 [Android-x86 分区](#panel-android) 或 [BlissOS 的 EFI 分区](#panel-bliss) 操作，格式化前核对目标盘。
 :::
 
+::: details BlissOS 16.9.7 装完又回到 Live 菜单怎么办？
+适用于 **BlissOS 16.9.7 FOSS Generic x86_64（2024-10-11）**。PVE 节点有 `xorriso` 和 Python 3 时，主控会校验原版 ISO 的 SHA-256，再生成独立的兼容副本。其他版本、校验不匹配或工具缺失时仍使用原版 ISO。
+
+- **新建空盘**可选 **Advanced options → Auto Install to specified harddisk**。确认首个提示为 `Erase the target disk and install BlissOS? (y/n)`。这份兼容副本只接受单个 `y` 或 `Y` 进入安装程序，回车或 `n` 回到 Live。核实目标确实是可清空的空盘后，再确认整盘安装。安装器会选择 Grub2 EFI。若无法确认所用介质，请使用 **Installation** 手动分区并选择 **Grub2 EFI Bootloader**。
+- **已有系统**请勿重新选 Auto Install。保留 SATA 系统盘优先的启动顺序。若系统盘缺少 EFI 引导，兼容光盘检测到首块硬盘第二个 GPT 分区中的标准非 OTA 安装后，会显示 **Boot installed BlissOS 16.9.7**。这项从已有目录读取内核和系统文件，不会写入 EFI 分区。依赖此入口时请保留光盘，修复系统盘引导并验证独立启动后再移除。
+
+![清空空白测试盘前的最终确认，默认选中 No](./images/ocv-bliss-confirm.webp)
+
+![引导已安装系统的选项，仅在检测到对应系统文件时出现](./images/ocv-bliss-recovery.webp)
+:::
+
 ::: details 怎样把 Android-x86 安装到虚拟磁盘？
 先核对虚拟磁盘，再选择安装方式。部分嵌套 KVM 节点能看到下图中的兼容菜单。主控会检查 8.1-r6 或 9.0-r2 标准版 x86_64 ISO 的 SHA-256，用 `xorriso` 生成副本。9.0-r2 还需要节点提供 Python 3。无法生成时继续使用原版 ISO。
 

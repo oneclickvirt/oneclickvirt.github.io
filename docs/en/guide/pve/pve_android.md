@@ -8,6 +8,17 @@ outline: deep
 The controller prepares the SATA disk, NIC, graphics and firmware. Android-x86 defaults to VMware-compatible video. Selected nested installations offer a VESA menu. BlissOS uses Q35, UEFI and VirtIO, with VirGL only after a successful headless rendering probe. An empty disk falls back to the ISO. Follow the [Android-x86 partitioning](#panel-android) or [BlissOS EFI partition](#panel-bliss) screenshots and verify the target before formatting.
 :::
 
+::: details Why does BlissOS 16.9.7 return to the Live menu after installation?
+This applies to **BlissOS 16.9.7 FOSS Generic x86_64 (2024-10-11)**. On a PVE node with `xorriso` and Python 3, the controller checks the original ISO’s SHA-256 and creates a separate copy. It keeps the original ISO for other builds, a checksum mismatch or missing tools.
+
+- **New blank disk**. Select **Advanced options → Auto Install to specified harddisk**. Check that the prompt reads `Erase the target disk and install BlissOS? (y/n)`. On this copy only a single `y` or `Y` starts the installer. Enter or `n` returns to Live. Verify that you can erase the entire target disk before confirming. The installer selects Grub2 EFI. If you are unsure which ISO is mounted, use **Installation**, partition manually and select **Grub2 EFI Bootloader**.
+- **Existing installation**. Avoid Auto Install. Keep the SATA disk first in the boot order. If the EFI loader is missing, the prepared DVD offers **Boot installed BlissOS 16.9.7** when it finds a standard non-OTA installation on the second GPT partition of the first disk. This entry loads the installed kernel and system files without writing to the EFI partition. Leave the DVD attached until you repair the bootloader and verify the disk boots on its own.
+
+![The final disk erase confirmation defaults to No](../../../guide/pve/images/ocv-bliss-confirm.webp)
+
+![Recovery entry shown only when the installed files are present](../../../guide/pve/images/ocv-bliss-recovery.webp)
+:::
+
 ::: details How do I install Android-x86 instead of starting a live session?
 Check which virtual disk you want to use. On nested KVM hosts, the controller verifies the SHA-256 of the standard 8.1-r6 or 9.0-r2 x86_64 ISO and uses `xorriso` to build a separate copy. Version 9.0-r2 also requires Python 3 on the host. If preparation fails, the original ISO stays available.
 
