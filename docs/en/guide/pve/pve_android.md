@@ -12,6 +12,7 @@ The controller prepares the SATA disk, NIC, graphics and firmware. Android-x86 d
 This applies to **BlissOS 16.9.7 FOSS Generic x86_64 (2024-10-11)**. On a PVE node with `xorriso` and Python 3, the controller checks the original ISO’s SHA-256 and creates a separate copy. It keeps the original ISO for other builds, a checksum mismatch or missing tools.
 
 - **New blank disk**. Select **Advanced options → Auto Install to specified harddisk**. Check that the prompt reads `Erase the target disk and install BlissOS? (y/n)`. On this copy only a single `y` or `Y` starts the installer. Enter or `n` returns to Live. Verify that you can erase the entire target disk before confirming. The installer selects Grub2 EFI. If you are unsure which ISO is mounted, use **Installation**, partition manually and select **Grub2 EFI Bootloader**.
+- **OTA updates** use extra disk space for a second system slot. The prepared installer reads the image size from file metadata and counts bytes only if that fails. Writing both slots can still take time. Wait for the installation success message before rebooting.
 - **Existing installation**. Avoid Auto Install. Keep the SATA disk first in the boot order. If the EFI loader is missing, the prepared DVD offers **Boot installed BlissOS 16.9.7** when it finds a standard non-OTA installation on the second GPT partition of the first disk. This entry loads the installed kernel and system files without writing to the EFI partition. Leave the DVD attached until you repair the bootloader and verify the disk boots on its own.
 
 ![The final disk erase confirmation defaults to No](../../../guide/pve/images/ocv-bliss-confirm.webp)
@@ -29,6 +30,12 @@ Check which virtual disk you want to use. On nested KVM hosts, the controller ve
 ![Android-x86 9.0-r2 compatibility boot and install options](../../../guide/pve/images/ocv-android-vesa.webp)
 
 ![Review the destination disk before confirming](../../../guide/pve/images/ocv-android-confirm.webp)
+
+**Wired networking for the standard 9.0-r2 ISO**
+
+On nested AMD64 nodes using controller-managed IPv4 NAT, the VESA entries keep the interface named `eth0` and limit the guest to one CPU to avoid hangs when Android brings additional cores online. Leave the `OCV_NET` CD attached through the first boot of a new installation. A blank data directory receives the reserved IPv4 address, gateway and DNS servers. Without the CD, the guest can still try DHCP. Later boots preserve existing settings. Compare the address with PVE’s `ipconfig0` before testing port forwarding. These entries require ADB authorization. Keep ADB port 5555 off the public internet.
+
+If an existing system only shows `wifi_eth`, try adding `VIRT_WIFI=0` to the GRUB entry for one boot. Check the DHCP lease if available or configure the reserved address manually. Leave the existing disk intact.
 
 Adding `vga=0x343` by hand to the original 9.0-r2 installer can cause GRUB to report `Error 15: File not found`. The compatibility installer keeps the kernel path and video mode separate. On an existing disk, try editing the GRUB entry for one boot. Replace `kernel0x343` with `kernel vga=0x343`. If that works, back up and correct `/grub/menu.lst` on the system disk.
 :::

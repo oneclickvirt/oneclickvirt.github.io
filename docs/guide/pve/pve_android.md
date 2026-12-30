@@ -12,6 +12,7 @@ outline: deep
 适用于 **BlissOS 16.9.7 FOSS Generic x86_64（2024-10-11）**。PVE 节点有 `xorriso` 和 Python 3 时，主控会校验原版 ISO 的 SHA-256，再生成独立的兼容副本。其他版本、校验不匹配或工具缺失时仍使用原版 ISO。
 
 - **新建空盘**可选 **Advanced options → Auto Install to specified harddisk**。确认首个提示为 `Erase the target disk and install BlissOS? (y/n)`。这份兼容副本只接受单个 `y` 或 `Y` 进入安装程序，回车或 `n` 回到 Live。核实目标确实是可清空的空盘后，再确认整盘安装。安装器会选择 Grub2 EFI。若无法确认所用介质，请使用 **Installation** 手动分区并选择 **Grub2 EFI Bootloader**。
+- **启用 OTA** 会额外占用一个系统分区槽的空间。兼容安装器会先读取文件大小，只有读取失败时才逐字节统计。写入两个槽仍需要时间，请等到安装完成的提示再重启。
 - **已有系统**请勿重新选 Auto Install。保留 SATA 系统盘优先的启动顺序。若系统盘缺少 EFI 引导，兼容光盘检测到首块硬盘第二个 GPT 分区中的标准非 OTA 安装后，会显示 **Boot installed BlissOS 16.9.7**。这项从已有目录读取内核和系统文件，不会写入 EFI 分区。依赖此入口时请保留光盘，修复系统盘引导并验证独立启动后再移除。
 
 ![清空空白测试盘前的最终确认，默认选中 No](./images/ocv-bliss-confirm.webp)
@@ -29,6 +30,12 @@ outline: deep
 ![Android-x86 9.0-r2 的兼容启动和安装选项](./images/ocv-android-vesa.webp)
 
 ![安装前确认目标盘，默认不清空](./images/ocv-android-confirm.webp)
+
+**9.0-r2 标准版的有线网络**
+
+在采用主控托管 IPv4 NAT 的嵌套 AMD64 节点上，兼容菜单的 VESA 选项保留 `eth0`，并将客体限制为单核，避免启动后重新启用多核导致卡死。新装时保持 `OCV_NET` 配置光盘连接，直到首次启动完成。系统会在空白数据目录中写入主控预留的 IPv4 地址、网关和 DNS。如果缺少配置盘，系统仍可尝试 DHCP。重启时会保留已有设置。安装后请对照 PVE 的 `ipconfig0` 检查地址，再测试端口转发。此模式启用了 ADB 授权检查。请勿将 ADB 的 5555 端口映射到公网。
+
+已有系统若只能看到 `wifi_eth`，可在 GRUB 临时追加 `VIRT_WIFI=0` 测试有线网络。有 DHCP 时请核对实际租约，无 DHCP 时手动设置预留地址。无须为此清空系统盘。
 
 9.0-r2 原版安装器可能把手工追加的 `vga=0x343` 拼到内核文件名后面，引起 GRUB 报错 `Error 15: File not found`。兼容菜单会为新安装生成正确的内核路径。已有系统可先在 GRUB 临时编辑，将 `kernel0x343` 改为 `kernel vga=0x343`，确认有效后再备份并修正系统盘上的 `/grub/menu.lst`。
 :::
