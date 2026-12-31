@@ -670,11 +670,23 @@ Open **OneClickVirt** from the sidebar, enter the deployment URL, and choose pas
 
 Remember sign-in is enabled by default. Password sign-in creates a long-lived API token for this device. Signing out clears the local record and attempts to revoke the device token. If the panel is unreachable, revoke that token from your account page. Existing tokens keep their original expiry and are only removed locally on sign-out. Ordinary accounts allow up to three API tokens: use an existing token or turn off Remember sign-in if this limit is reached. Passwords are never saved. Temporary network outages preserve the saved login; expired or revoked tokens require sign-in again.
 
-- **Instances**: search by original name; start, stop, restart, inspect details and monitoring, and edit display aliases. Aliases allow up to 128 characters; clearing one restores the original name. Host identifiers stay unchanged. Deletion requires entering the exact original name.
-- **Create instance**: read available images from the selected node. Administrators choose numeric CPU, memory and disk resources; ordinary users select the platform's specification IDs. OneClickVirt still validates permissions, quotas and instance types.
-- **Nodes and tasks**: inspect accessible nodes, progress and errors. Administrators can also run node health checks and read node monitoring. Confirm task and instance state after submitting an operation. Check tasks before repeating an interrupted request. Guest logs are not exposed by the current HTTP API; diagnostics show instance state and matching task errors.
+- **Overview** shows account statistics, quotas and resource usage. Click a recent instance to inspect it.
+- **Instances** supports search by original name, power actions, aliases, port mappings, snapshots, metrics and diagnostics. An embedded viewer appears when the controller issues a web console ticket. Delete an instance only after checking its original name.
+- **Create instance** loads images and resources for the selected node. Apply the image minimums, check network and ownership, and review the configuration before submitting. Administrators enter memory in MB and disk in GB. Other users choose named specifications.
+- **Nodes** lists available instance types. Administrators can check health and monitoring. **Tasks** shows status, progress, recent steps and errors. You can request cancellation when permitted. Check the final state before retrying an interrupted operation. Diagnostics use instance and task data because the controller does not expose logs inside the guest.
 
 The page stays mounted when switching DSH pages. Polling stops while hidden and refreshes on return. UI preferences and creation choices are isolated by deployment and account. Credentials stay in the DSH host's official credential provider, outside browser storage. Hosts without that provider use a private plugin `session.json`: `~/Library/Application Support/oneclickvirt-dsh` on macOS, `${XDG_DATA_HOME:-~/.local/share}/oneclickvirt-dsh` on Linux, or `%LOCALAPPDATA%/oneclickvirt-dsh` on Windows. These files contain login tokens; keep them private. Plugin settings can hide the sidebar entry; reopen it from the sidebar More menu. Sign out before uninstalling.
+
+### Remote workspaces and chat
+
+1. Enable **Execution Host** in the DSH profile you use. The official bundle is `@deepseek-ai/dsh-client-ui-exec-host`. Verify that SSH works from the DSH host with a key or SSH agent. Prepare an existing directory on the guest.
+2. Open **OneClickVirt → Instances → Details → Create native DSH workspace**. Enter an absolute path such as `/home/dev/project`. The plugin checks the actual SSH mapping, including NAT. On first use, independently compare the host key with the guest console. For ED25519, run `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` there. A fingerprint prompt expires after two minutes.
+3. Open the registered workspace in the sidebar and start a new chat. Verify the host and directory with `hostname` and `pwd`. The current chat stays on its original host. DSH may install its runtime on the guest. After restarting DSH, reconnect from the instance details.
+4. Check the sandbox capability and session access mode. For Linux, check Bubblewrap and user namespaces if isolation is unavailable. The plugin never lowers the access mode automatically. The native workspace file tree may appear empty because DSH runs file and shell tools on the remote host.
+
+Try “List my instances” or “Show SSH port mappings for instance 7”. Expand a tool result to return to the relevant page. After confirming the instance and path, `oneclickvirt_prepare_remote_workspace` can prepare the workspace. New fingerprints must be verified in the panel. Keep credentials and console tickets out of chat.
+
+The optional `dsh-remote` extension creates a local mirror and manages a host entry in `~/.ssh/config`. Prefer native workspaces for guests sharing a NAT address. Use the optional password setting only for a verified host with a secure credential store.
 
 ### CLI / CI and native tools
 
