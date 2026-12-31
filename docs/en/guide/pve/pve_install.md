@@ -12,6 +12,10 @@ For low-configuration hosts, it is recommended to check the contents of the ```C
 Use Debian 10 and 11 only for legacy deployments. Before the first update, the installer moves retired official Debian entries in `.list` files to the signed Debian archive and saves the original as `.ocv-original`. Review third-party mirrors and `.sources` files separately. Archived packages no longer receive regular updates. PVE 6.4 uses legacy EFI disks and lacks virtual TPM 2.0 and OpenCore disk import support. The controller filters out Windows 11 and macOS installers on those nodes.
 :::
 
+::: details Can I install on a cloud image with only an Ed25519 host key?
+Yes. PVE also reads `/etc/ssh/ssh_host_rsa_key.pub` when it creates node certificates. The installer keeps the Ed25519 key. It generates an RSA pair when both files are missing or restores a missing public key from the existing private key. If only the public key remains or the pair does not match, installation stops. Use the cloud console to verify the host identity and restore the matching pair. Keep SSH host key verification enabled.
+:::
+
 :::warning Debian 9 and PVE 5
 The official archive currently returns `EXPKEYSIG 0D9A1950E2EF0603`. The installer checks the archive signature before changing DNS or network interfaces. If verification fails, keep the existing server intact and install on Debian 12 or 13. Keep APT signature checks enabled and the system clock accurate.
 :::
