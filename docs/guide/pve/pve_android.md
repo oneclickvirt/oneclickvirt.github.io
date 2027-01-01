@@ -5,15 +5,15 @@ outline: deep
 # Android 虚拟机
 
 ::: tip 通过 OneClickVirt 面板创建
-主控按镜像准备 SATA 系统盘、网卡、显卡和固件。Android-x86 默认使用 VMware 兼容显卡，部分嵌套环境可用 VESA 兼容菜单。BlissOS 使用 Q35、UEFI 和 VirtIO，只有无头渲染探测通过才启用 VirGL。空盘会回退到 ISO，安装后优先从系统盘引导。请对照 [Android-x86 分区](#panel-android) 或 [BlissOS 的 EFI 分区](#panel-bliss) 操作，格式化前核对目标盘。
+主控按镜像准备 SATA 系统盘、网卡、显卡和固件。Android-x86 默认使用 VMware 兼容显卡，部分嵌套环境可用 VESA 兼容菜单。BlissOS 使用 Q35、UEFI 和 VirtIO，只有无头渲染探测通过才启用 VirGL。空盘会回退到 ISO，安装后优先从系统盘引导。BlissOS 16.9.7 FOSS Generic 空盘可用下方的快速安装。请对照 [Android-x86 分区](#panel-android) 或 [BlissOS 的 EFI 分区](#panel-bliss) 操作，格式化前核对目标盘。
 :::
 
-::: details BlissOS 16.9.7 装完又回到 Live 菜单怎么办？
+::: details BlissOS 16.9.7 快速安装与引导恢复
 适用于 **BlissOS 16.9.7 FOSS Generic x86_64（2024-10-11）**。PVE 节点有 `xorriso` 和 Python 3 时，主控会校验原版 ISO 的 SHA-256，再生成独立的兼容副本。其他版本、校验不匹配或工具缺失时仍使用原版 ISO。
 
-- **新建空盘**可选 **Advanced options → Auto Install to specified harddisk**。确认首个提示为 `Erase the target disk and install BlissOS? (y/n)`。这份兼容副本只接受单个 `y` 或 `Y` 进入安装程序，回车或 `n` 回到 Live。核实目标确实是可清空的空盘后，再确认整盘安装。安装器会选择 Grub2 EFI。若无法确认所用介质，请使用 **Installation** 手动分区并选择 **Grub2 EFI Bootloader**。
-- **启用 OTA** 会额外占用一个系统分区槽的空间。兼容安装器会先读取文件大小，只有读取失败时才逐字节统计。写入两个槽仍需要时间，请等到安装完成的提示再重启。
-- **已有系统**请勿重新选 Auto Install。保留 SATA 系统盘优先的启动顺序。若系统盘缺少 EFI 引导，兼容光盘检测到首块硬盘第二个 GPT 分区中的标准非 OTA 安装后，会显示 **Boot installed BlissOS 16.9.7**。这项从已有目录读取内核和系统文件，不会写入 EFI 分区。依赖此入口时请保留光盘，修复系统盘引导并验证独立启动后再移除。
+- **新建空盘**可选 **Quick Install (erase disk, no OTA)**。先核对镜像版本。看到 `Erase the target disk and install BlissOS? (y/n)` 时，输入单个 `y` 或 `Y` 并回车才会进入安装程序。直接回车或输入 `n` 会进入 Live。第二次确认默认选中 **No**。核对设备名并确认整盘可以清空后，再选 **Yes**。安装器使用默认卷标、单系统槽和 Grub2 EFI，写入完成后自动重启。
+- **需要双槽 OTA** 时，改选 **Advanced options → Auto Install to specified harddisk**，安装时选择准备 OTA。第二个系统槽会占用额外空间，写入期间请等待安装完成提示。需要自己分区时，请选 **Installation** 并选择 **Grub2 EFI Bootloader**。
+- **已有系统**请勿选择 Quick Install 或 Auto Install。保留 SATA 系统盘优先的启动顺序。若系统盘缺少 EFI 引导，兼容光盘检测到首块硬盘第二个 GPT 分区中的标准非 OTA 安装后，会显示 **Boot installed BlissOS 16.9.7**。这项从已有目录读取内核和系统文件，不会写入 EFI 分区。依赖此入口时请保留光盘，修复系统盘引导并验证独立启动后再移除。
 - **首次进入桌面**时，如果出现主屏幕应用选择框，可选 **Launcher3 → 仅此一次**。打开设置，再返回主屏幕，确认输入有效。若出现“系统界面无响应”，可先选“等待”。若反复弹窗或重启，请保留系统盘和启动日志，核对 UEFI、显卡及虚拟化加速。启用 OTA 的双槽安装不能使用上面的非 OTA 恢复入口。
 
 ![清空空白测试盘前的最终确认，默认选中 No](./images/ocv-bliss-confirm.webp)
