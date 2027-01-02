@@ -5,7 +5,7 @@ outline: deep
 # 在 LXD 中运行 Windows 虚拟机
 
 ::: tip 通过 OneClickVirt 面板创建
-LXD 节点优先使用 `lxd-imagebuilder`，找不到时使用 `distrobuilder`。在节点准备好工具和依赖后，主控会修补 Windows 原版 ISO、配置系统盘、挂载镜像并启动虚拟机。Windows 11 还需要节点支持虚拟 TPM。虚拟机运行后，打开控制台完成安装。若修补耗时长，可单独[调整该镜像的导入等待上限](../oneclickvirt/oneclickvirt_usage#安装和浏览器入口检查)。主控会尝试让系统盘优先于 ISO 启动。可直接看[安装器选盘截图](#panel-windows)，无需单独开放 SPICE 端口。
+LXD 节点优先使用 `lxd-imagebuilder`，找不到时使用 `distrobuilder`。在节点准备好工具和依赖后，主控会修补 Windows 原版 ISO、配置系统盘、挂载镜像并启动虚拟机。目录中的 Windows XP SP3 x86 原版光盘缺少重打包所需的 WIM 文件，请用 [Proxmox](../pve/pve_windows) 安装。Windows 11 还需要节点支持虚拟 TPM。虚拟机运行后，打开控制台完成安装。若修补耗时长，可单独[调整该镜像的导入等待上限](../oneclickvirt/oneclickvirt_usage#安装和浏览器入口检查)。主控会尝试让系统盘优先于 ISO 启动。可直接看[安装器选盘截图](#panel-windows)，无需单独开放 SPICE 端口。
 :::
 
 ## 检查 lxd 驱动

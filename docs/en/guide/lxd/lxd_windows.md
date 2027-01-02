@@ -1,7 +1,7 @@
 # Running Windows Virtual Machines in LXD
 
 ::: tip Using OneClickVirt
-In LXD, the controller looks for `lxd-imagebuilder` first and uses `distrobuilder` if it is missing. Prepare the tool and its dependencies on the node. The controller handles repacking the original Windows ISO, sizing the disk, attaching the ISO and starting the VM. Windows 11 also needs virtual TPM support. When the VM is running, open its console to complete installation. [Adjust per-image time limits](../oneclickvirt/oneclickvirt_usage#installer-and-viewer-checks) if the ISO takes longer to prepare. The controller tries to give the system disk higher boot priority than the ISO. Skip to the [disk selection screenshots](#panel-windows). You do not need to publish a separate SPICE port.
+In LXD, the controller looks for `lxd-imagebuilder` first and uses `distrobuilder` if it is missing. Prepare the tool and its dependencies on the node. The controller handles repacking the original Windows ISO, sizing the disk, attaching the ISO and starting the VM. For the stock Windows XP SP3 x86 CD, use [Proxmox](../pve/pve_windows). The CD lacks the WIM files required for repacking. Windows 11 also needs virtual TPM support. When the VM is running, open its console to complete installation. [Adjust per-image time limits](../oneclickvirt/oneclickvirt_usage#installer-and-viewer-checks) if the ISO takes longer to prepare. The controller tries to give the system disk higher boot priority than the ISO. Skip to the [disk selection screenshots](#panel-windows). You do not need to publish a separate SPICE port.
 :::
 
 ## Verify the LXD Driver

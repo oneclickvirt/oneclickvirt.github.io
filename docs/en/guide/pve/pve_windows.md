@@ -5,7 +5,7 @@ outline: deep
 # Setting Up Windows Visual Machine
 
 ::: tip Using OneClickVirt
-The panel downloads and attaches the ISO, creates a SATA system disk and selects E1000 for stock media or VirtIO for supported driver-integrated images. Windows 11 adds UEFI and a virtual TPM. New VMs try the disk before the ISO, so installation reboots normally need no manual ejection. Skip to the [console screenshots](#panel-windows).
+The panel downloads and attaches the ISO. It defaults to a SATA disk and E1000 network adapter, with VirtIO networking on supported driver-integrated media. For the stock Windows XP SP3 x86 CD in the catalog, it selects an IDE disk and an RTL8139 adapter. You can skip loading AHCI drivers. Windows 11 adds UEFI and a virtual TPM. New VMs try the disk before the ISO, so installation reboots normally need no manual ejection. Skip to the [console screenshots](#panel-windows).
 :::
 
 ## Choose KVM virtualization or QEMU's TCG emulation at startup
@@ -100,7 +100,7 @@ Choose your language and select **Install now**. Choose the edition and key for 
 ![win3](images/gic4.png)
 ![win4](images/gic5.png)
 
-The panel uses a SATA system disk. Verify the size and purpose, select the unallocated space on the new empty disk and click **Next**. If the disk is missing, check its controller and drivers first.
+The panel uses a SATA system disk by default and IDE for the stock XP SP3 x86 CD. Verify the size and purpose, select the unallocated space on the new empty disk and click **Next**. If the disk is missing, check its controller and drivers first.
 
 ![win5](images/gic6.png)
 ![win6](images/gic7.png)
@@ -154,7 +154,7 @@ Skip this step when the VM boots from its system disk. If a standalone VM keeps 
 
 ## Using ISO Images without VirtIO for VM Installation
 
-OneClickVirt uses a SATA disk and an E1000 network adapter with stock media. If Setup sees the target disk and networking works, skip the manual VirtIO steps below.
+If Setup sees the target disk and networking works, skip the manual VirtIO steps below.
 
 ### 1. Download Images
 

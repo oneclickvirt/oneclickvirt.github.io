@@ -5,7 +5,7 @@ outline: deep
 # 通过PVE开设Windows虚拟机
 
 ::: tip 通过 OneClickVirt 面板创建
-面板创建时会下载并挂载 ISO，配置 SATA 系统盘和网卡。原版 ISO 使用 E1000，带 VirtIO 驱动的目录镜像可使用 VirtIO 网卡。Windows 11 创建时添加 UEFI 和虚拟 TPM。新建 VM 优先尝试系统盘，空盘才从 ISO 引导，安装中重启通常无需手动移除光盘。直接跳到[控制台安装截图](#panel-windows)。
+面板自动下载并挂载 ISO。默认使用 SATA 系统盘和 E1000 网卡，带 VirtIO 驱动的目录镜像可使用 VirtIO 网卡。目录中的 Windows XP SP3 x86 原版光盘使用 IDE 系统盘和 RTL8139 网卡，无需手动加载 AHCI 驱动。Windows 11 创建时添加 UEFI 和虚拟 TPM。新建 VM 优先尝试系统盘，空盘才从 ISO 引导，安装中重启通常无需手动移除光盘。直接跳到[控制台安装截图](#panel-windows)。
 :::
 
 ## 开设时选择KVM虚拟化还是QEMU的TCG仿真
@@ -110,7 +110,7 @@ outline: deep
 
 ![win4](images/gic5.png)
 
-面板使用 SATA 系统盘。核对容量和用途，选择新建空盘的未分配空间，点击 **下一页**。如果找不到该盘，请先核对控制器和驱动。
+面板默认使用 SATA 系统盘，XP SP3 x86 原版使用 IDE。核对容量和用途，选择新建空盘的未分配空间，点击 **下一页**。如果找不到该盘，请先核对控制器和驱动。
 
 ![win5](images/gic6.png)
 
@@ -171,7 +171,7 @@ IP地址(I)：```172.16.1.xxx```（仅作示例）
 
 ## 使用不带virtio的iso镜像开设
 
-面板给原版 ISO 配置 SATA 系统盘和 E1000 网卡。安装器能看到目标盘、系统能联网时，可跳过以下手动加载 VirtIO 驱动的步骤。
+安装器能看到目标盘、系统能联网时，可跳过以下手动加载 VirtIO 驱动的步骤。
 
 ### 1.下载镜像
 
