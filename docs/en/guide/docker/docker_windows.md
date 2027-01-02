@@ -9,7 +9,7 @@ Choose a `dockurr/windows` image. The controller sets up persistent storage, pas
 
 When creating or reinstalling a Windows 10 or 11 desktop preset (`10`, `10l`, `10e`, `11`, `11l`, `11e`), the controller supplies a unique initial password to the upstream unattended installer. Wait for Setup and first sign-in to finish. Find `OCVUser` and the initial password in the instance details. Change the password in Windows. The panel retains the original value. A controller upgrade leaves existing accounts unchanged.
 
-The VM uses an internal NAT network by default. Web Console needs no public port 3389. For Remote Desktop, confirm the edition supports RDP and first sign-in has finished, then connect over a protected network.
+Dockurr requires KVM. Legacy WDS also requires privileged containers. The VM uses internal NAT by default. Web Console works without exposing port 3389. To use Remote Desktop through a host port, check that the Windows edition supports RDP and that a TCP mapping targets guest port `3389`. After Setup and first sign-in finish, connect to the mapped host port over a protected network.
 :::
 
 ::: details What should I do while Windows copies files?
