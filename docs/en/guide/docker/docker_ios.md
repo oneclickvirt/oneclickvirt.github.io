@@ -12,9 +12,11 @@ iDroid is under development. Some apps and system services may not work. The ima
 :::
 
 ::: tip Using OneClickVirt
+New iDroid images are inactive by default. Ask an administrator to search for `idroid` in **System Images** and select **Activate** for the ARM64 version matching your Docker or OrbStack node. Each provider keeps its own selection across catalog syncs.
+
 Select an iDroid image. The controller checks native ARM64, Linux 5.13 or newer, memory and container permissions. It checks the actual volume for 40 GiB free before firmware download. The controller checks the viewer twice. It keeps waiting on a blank frame or a centered boot logo on black. A still Home Screen can pass. Once ready, open **Web Console**, tap Settings and select **Home Swipe** to confirm that touch works. After first boot the controller requests automatic recovery on Docker restart. Explicitly stopped instances stay stopped. The commands below are for standalone deployments.
 
-To pin a version, select `idroid-v0.14.1`, `idroid-v0.14.0` or `idroid-v0.13.0`. Updated controllers keep these entries in the built-in catalog even when the remote catalog cannot refresh. The first deployment still needs access to the registry and Apple’s firmware servers.
+To pin a version, select `idroid-v0.15.2`, `idroid-v0.15.1` or `idroid-v0.15.0`. Updated controllers include these and earlier versions in the built-in catalog, so you can import them even when the remote catalog is unavailable. The first deployment still needs access to the registry and Apple’s firmware servers.
 :::
 
 ::: details How do I test taps and swipes in iDroid?

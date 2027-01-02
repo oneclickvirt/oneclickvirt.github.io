@@ -8,6 +8,8 @@ description: Choose ReDroid with ws-scrcpy or Docker-Android with noVNC based on
 Android runs on a server with [Docker](./docker_install) installed. Your browser displays the screen and sends mouse, keyboard, and touch input. Choose one setup based on the host.
 
 ::: tip Using OneClickVirt
+New Android images are inactive by default. Ask an administrator to search for `android` in **System Images** and select **Activate** for the version matching your node type and architecture.
+
 Choose a ReDroid or Docker-Android image. The controller sets up isolated Binder devices and a viewer for ReDroid or checks KVM and starts noVNC for the emulator. After two successful checks of the viewer, boot signal and foreground window, open **Web Console**. The commands below are for standalone deployments.
 
 The controller starts the bundled scrcpy service after Android boots, even before you open the viewer. In **Web Console**, if you see the device list, select **H264 Converter** for your device to see its desktop. The controller reads the display ID and resolution from scrcpy over WebSocket. If Android restarts its system service during startup, the controller checks the process identity and start time before attempting to reconnect a stale bundled server up to twice. It waits if an Android system process, the launcher or System UI crashed or stopped responding within the last 90 seconds. The page can load before video is ready. Keep ports 5555 and 8886 private. Custom viewers do not require the bundled streaming protocol.
