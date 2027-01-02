@@ -5,11 +5,11 @@ outline: deep
 # Android Virtual Machine
 
 ::: tip Using OneClickVirt
-The controller prepares the SATA disk, NIC, graphics and firmware. Android-x86 defaults to VMware-compatible video. Selected nested installations offer a VESA menu. BlissOS uses Q35, UEFI and VirtIO, with VirGL only after a successful headless rendering probe. An empty disk falls back to the ISO. For a blank BlissOS 16.9.7 FOSS Generic disk, see Quick Install below. Follow the [Android-x86 partitioning](#panel-android) or [BlissOS EFI partition](#panel-bliss) screenshots and verify the target before formatting.
+The controller prepares the SATA disk, NIC, graphics and firmware. Android-x86 defaults to VMware-compatible video. Selected nested installations offer a VESA menu. BlissOS uses Q35, UEFI and VirtIO, with VirGL only after a successful headless rendering probe. An empty disk falls back to the ISO. For supported BlissOS 16.9.7 images on a blank disk, see Quick Install below. Follow the [Android-x86 partitioning](#panel-android) or [BlissOS EFI partition](#panel-bliss) screenshots and verify the target before formatting.
 :::
 
 ::: details BlissOS 16.9.7 quick installation and boot recovery
-This applies to **BlissOS 16.9.7 FOSS Generic x86_64 (2024-10-11)**. On a PVE node with `xorriso` and Python 3, the controller checks the original ISO’s SHA-256 and creates a separate copy. It keeps the original ISO for other builds, a checksum mismatch or missing tools.
+Quick Install supports three **BlissOS 16.9.7 x86_64** builds dated **2024-10-11**. Choose **FOSS Generic**, **GApps Generic** or **FOSS Go**. On a PVE node with `xorriso` and Python 3, the controller checks the original ISO’s SHA-256 and creates a separate copy. It keeps the original ISO for other builds, a checksum mismatch or missing tools.
 
 - **For a new blank disk**, select **Quick Install (erase disk, no OTA)**. Check the image version first. At `Erase the target disk and install BlissOS? (y/n)`, type a single `y` or `Y` and press Enter to start the installer. Pressing Enter alone or typing `n` opens Live mode. The second prompt defaults to **No**. Check the device name and select **Yes** only if you can erase the entire disk. The installer uses the default volume label, one system slot and Grub2 EFI, then restarts automatically.
 - **For dual-slot OTA updates**, choose **Advanced options → Auto Install to specified harddisk** and opt into OTA preparation. The second slot requires additional disk space. Wait for the installer to confirm completion. For manual partitioning, choose **Installation** and select **Grub2 EFI Bootloader**.

@@ -5,11 +5,11 @@ outline: deep
 # Android 虚拟机
 
 ::: tip 通过 OneClickVirt 面板创建
-主控按镜像准备 SATA 系统盘、网卡、显卡和固件。Android-x86 默认使用 VMware 兼容显卡，部分嵌套环境可用 VESA 兼容菜单。BlissOS 使用 Q35、UEFI 和 VirtIO，只有无头渲染探测通过才启用 VirGL。空盘会回退到 ISO，安装后优先从系统盘引导。BlissOS 16.9.7 FOSS Generic 空盘可用下方的快速安装。请对照 [Android-x86 分区](#panel-android) 或 [BlissOS 的 EFI 分区](#panel-bliss) 操作，格式化前核对目标盘。
+主控按镜像准备 SATA 系统盘、网卡、显卡和固件。Android-x86 默认使用 VMware 兼容显卡，部分嵌套环境可用 VESA 兼容菜单。BlissOS 使用 Q35、UEFI 和 VirtIO，只有无头渲染探测通过才启用 VirGL。空盘会回退到 ISO，安装后优先从系统盘引导。部分 BlissOS 16.9.7 镜像支持下方的空盘快速安装。请对照 [Android-x86 分区](#panel-android) 或 [BlissOS 的 EFI 分区](#panel-bliss) 操作，格式化前核对目标盘。
 :::
 
 ::: details BlissOS 16.9.7 快速安装与引导恢复
-适用于 **BlissOS 16.9.7 FOSS Generic x86_64（2024-10-11）**。PVE 节点有 `xorriso` 和 Python 3 时，主控会校验原版 ISO 的 SHA-256，再生成独立的兼容副本。其他版本、校验不匹配或工具缺失时仍使用原版 ISO。
+适用于 **BlissOS 16.9.7 x86_64（2024-10-11）** 的 **FOSS Generic**、**GApps Generic** 和 **FOSS Go**。PVE 节点有 `xorriso` 和 Python 3 时，主控会校验原版 ISO 的 SHA-256，再生成独立的兼容副本。其他版本、校验不匹配或工具缺失时仍使用原版 ISO。
 
 - **新建空盘**可选 **Quick Install (erase disk, no OTA)**。先核对镜像版本。看到 `Erase the target disk and install BlissOS? (y/n)` 时，输入单个 `y` 或 `Y` 并回车才会进入安装程序。直接回车或输入 `n` 会进入 Live。第二次确认默认选中 **No**。核对设备名并确认整盘可以清空后，再选 **Yes**。安装器使用默认卷标、单系统槽和 Grub2 EFI，写入完成后自动重启。
 - **需要双槽 OTA** 时，改选 **Advanced options → Auto Install to specified harddisk**，安装时选择准备 OTA。第二个系统槽会占用额外空间，写入期间请等待安装完成提示。需要自己分区时，请选 **Installation** 并选择 **Grub2 EFI Bootloader**。
